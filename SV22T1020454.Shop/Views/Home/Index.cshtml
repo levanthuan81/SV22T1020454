@@ -1,0 +1,144 @@
+﻿@model List<SV22T1020454.Models.Catalog.Product>
+@using SV22T1020454.Models.Catalog
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<section class="hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill bg-light text-primary px-3 py-2 mb-3">MY SHOP</span>
+            <h1 class="fw-bold mb-3">Mua sắm dễ dàng, giao diện hiện đại, sản phẩm rõ ràng</h1>
+            <p class="lead mb-4">
+                Khám phá nhiều sản phẩm đẹp mắt, thao tác nhanh, phù hợp cho bài shop ASP.NET Core MVC của bạn.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-light btn-lg px-4">
+                    Xem sản phẩm
+                </a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-4">
+                    Đăng ký ngay
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="content-box text-dark h-100">
+                <h5 class="fw-bold mb-3">Điểm nổi bật của website</h5>
+                <ul class="mb-0 ps-3">
+                    <li>Giao diện đồng bộ toàn bài</li>
+                    <li>Trang sản phẩm có lọc và phân trang</li>
+                    <li>Có ảnh mặc định nếu sản phẩm chưa có ảnh</li>
+                    <li>Trang đăng ký đơn giản, dễ dùng</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="content-box text-center h-100">
+            <div class="mb-3 fs-1 text-primary">
+                <i class="bi bi-grid"></i>
+            </div>
+            <h4 class="fw-bold">Nhiều sản phẩm</h4>
+            <p class="text-muted mb-0">Đa dạng mặt hàng thuộc nhiều danh mục khác nhau.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="content-box text-center h-100">
+            <div class="mb-3 fs-1 text-primary">
+                <i class="bi bi-cart-check"></i>
+            </div>
+            <h4 class="fw-bold">Đặt hàng dễ dàng</h4>
+            <p class="text-muted mb-0">Thao tác đơn giản, giao diện thân thiện với khách hàng.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="content-box text-center h-100">
+            <div class="mb-3 fs-1 text-primary">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <h4 class="fw-bold">Theo dõi đơn hàng</h4>
+            <p class="text-muted mb-0">Dễ dàng xem trạng thái xử lý đơn và lịch sử mua hàng.</p>
+        </div>
+    </div>
+</div>
+
+@if (categories.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Loại hàng nổi bật</h3>
+            <a asp-controller="Product" asp-action="Index" class="text-decoration-none">Xem tất cả</a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var item in categories)
+            {
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a asp-controller="Product" asp-action="Index"
+                       asp-route-categoryId="@item.CategoryID"
+                       class="text-decoration-none">
+                        <div class="content-box text-center h-100 fw-semibold">
+                            @item.CategoryName
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Sản phẩm nổi bật</h3>
+        <a asp-controller="Product" asp-action="Index" class="text-decoration-none">Xem toàn bộ</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Hiện chưa có sản phẩm để hiển thị.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.Take(6))
+            {
+                var photo = Url.Content("~/images/no-image.png");
+                <div class="col-md-6 col-xl-4">
+                    <div class="card product-card h-100 border-0">
+                        <img src="@photo" class="card-img-top" alt="@item.ProductName" />
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@item.ProductName</h5>
+
+                            <p class="product-price">@item.Price.ToString("N0") đ</p>
+
+                            <div class="d-grid gap-2 mt-auto">
+                                <a asp-controller="Product"
+                                   asp-action="Detail"
+                                   asp-route-id="@item.ProductID"
+                                   class="btn btn-outline-primary">
+                                    Chi tiết
+                                </a>
+
+                                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.ProductID" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Thêm vào giỏ
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+        </div>
+    }
+</section>

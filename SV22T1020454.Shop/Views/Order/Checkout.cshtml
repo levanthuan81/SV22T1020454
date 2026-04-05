@@ -1,0 +1,88 @@
+﻿@model List<SV22T1020454.Models.Sales.CartItem>
+@using SV22T1020454.Models.Partner
+@using SV22T1020454.Models.DataDictionary
+@Html.AntiForgeryToken()
+
+@{
+    ViewData["Title"] = "Đặt hàng";
+    var customer = ViewBag.Customer as Customer;
+    var provinces = ViewBag.Provinces as List<Province> ?? new List<Province>();
+    decimal totalAmount = Model.Sum(x => x.TotalPrice);
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="content-box">
+            <h4 class="mb-3">Thông tin giao hàng</h4>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Checkout" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Khách hàng</label>
+                    <input type="text" class="form-control" value="@customer?.CustomerName" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tỉnh/Thành nhận hàng</label>
+                    <select name="deliveryProvince" class="form-select" required>
+                        <option value="">-- Chọn tỉnh/thành --</option>
+                        @foreach (var item in provinces)
+                        {
+                            if (customer?.Province == item.ProvinceName)
+                            {
+                                <option value="@item.ProvinceName" selected>@item.ProvinceName</option>
+                            }
+                            else
+                            {
+                                <option value="@item.ProvinceName">@item.ProvinceName</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ nhận hàng</label>
+                    <input type="text" name="deliveryAddress" class="form-control" value="@customer?.Address" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Xác nhận đặt hàng</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="content-box">
+            <h4 class="mb-3">Đơn hàng của bạn</h4>
+
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên hàng</th>
+                        <th width="80">SL</th>
+                        <th width="120">Tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.TotalPrice.ToString("N0") đ</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="2" class="text-end">Tổng cộng</th>
+                        <th class="text-danger">@totalAmount.ToString("N0") đ</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

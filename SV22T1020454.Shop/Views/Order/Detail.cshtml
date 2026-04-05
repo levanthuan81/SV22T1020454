@@ -1,0 +1,82 @@
+﻿@model List<SV22T1020454.Models.Sales.OrderDetailViewInfo>
+@using SV22T1020454.Models.Sales
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    var order = ViewBag.Order as OrderSearchInfo;
+    decimal totalAmount = Model.Sum(x => x.TotalPrice);
+}
+
+<div class="content-box">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Chi tiết đơn hàng #@order?.OrderID</h3>
+            <p class="text-muted mb-0">Xem thông tin và trạng thái xử lý đơn hàng</p>
+        </div>
+        <a asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+
+    @if (order != null)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h5 class="mb-3">Thông tin đơn hàng</h5>
+                    <p class="mb-2"><strong>Mã đơn hàng:</strong> #@order.OrderID</p>
+                    <p class="mb-2"><strong>Ngày đặt:</strong> @order.OrderTime.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="mb-2"><strong>Trạng thái:</strong> @order.Status.GetDescription()</p>
+                    <p class="mb-0"><strong>Địa chỉ giao:</strong> @order.DeliveryAddress</p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <h5 class="mb-3">Thông tin khách hàng</h5>
+                    <p class="mb-2"><strong>Tên khách hàng:</strong> @order.CustomerName</p>
+                    <p class="mb-2"><strong>Email:</strong> @order.CustomerEmail</p>
+                    <p class="mb-2"><strong>Điện thoại:</strong> @order.CustomerPhone</p>
+                    <p class="mb-0"><strong>Địa chỉ:</strong> @order.CustomerAddress</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <h5 class="mb-3">Danh sách mặt hàng</h5>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Đơn hàng chưa có chi tiết.</div>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên hàng</th>
+                    <th width="120">Đơn vị</th>
+                    <th width="120">Số lượng</th>
+                    <th width="150">Giá bán</th>
+                    <th width="150">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Unit</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.SalePrice.ToString("N0") đ</td>
+                        <td>@item.TotalPrice.ToString("N0") đ</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4" class="text-end">Tổng cộng</th>
+                    <th class="text-danger">@totalAmount.ToString("N0") đ</th>
+                </tr>
+            </tfoot>
+        </table>
+    }
+</div>

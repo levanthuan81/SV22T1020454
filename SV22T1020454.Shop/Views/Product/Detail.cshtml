@@ -1,0 +1,48 @@
+﻿@model SV22T1020454.Models.Catalog.Product
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    var photo = Url.Content("~/images/no-image.png");
+}
+
+<div class="product-detail-box">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <img src="@photo" class="img-fluid rounded" alt="@Model.ProductName" />
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="fw-bold mb-3">@Model.ProductName</h2>
+            <p class="text-danger fs-4 fw-bold mb-3">@Model.Price.ToString("N0") đ</p>
+
+            <p class="mb-3">
+                @(string.IsNullOrWhiteSpace(Model.ProductDescription)
+                                ? "Chưa có mô tả cho sản phẩm này."
+                                : Model.ProductDescription)
+            </p>
+
+            <div class="product-meta">
+                <p class="mb-0"><strong>Đơn vị tính:</strong> @Model.Unit</p>
+            </div>
+
+            <form asp-controller="Cart" asp-action="Add" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ProductID" />
+
+                <div class="mb-3" style="max-width: 150px;">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number" name="quantity" class="form-control" value="1" min="1" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Thêm vào giỏ
+                    </button>
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+﻿@model SV22T1020454.Models.Catalog.ProductSearchInput
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var categories = ViewBag.Categories as SelectList;
+}
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="sidebar-box">
+            <h5 class="mb-3">Tìm kiếm sản phẩm</h5>
+
+            <form id="formSearch"
+                  method="get"
+                  action="~/Product/Search"
+                  data-target="searchResult"
+                  onsubmit="paginationSearch(event, this, 1)">
+
+                <input type="hidden" asp-for="Page" />
+                <input type="hidden" asp-for="PageSize" />
+                <input type="hidden" asp-for="SupplierID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text"
+                           class="form-control"
+                           asp-for="SearchValue"
+                           placeholder="Nhập tên sản phẩm..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Loại hàng</label>
+                    <select class="form-select" asp-for="CategoryID" asp-items="categories">
+                        <option value="0">Tất cả</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Giá từ</label>
+                    <input type="number"
+                           class="form-control"
+                           asp-for="MinPrice"
+                           min="0"
+                           placeholder="0" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Đến giá</label>
+                    <input type="number"
+                           class="form-control"
+                           asp-for="MaxPrice"
+                           min="0"
+                           placeholder="1000000" />
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Tìm kiếm
+                    </button>
+
+                    <a href="~/Product/ClearSearch" class="btn btn-outline-secondary">
+                        Xóa bộ lọc
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div id="searchResult"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function paginationSearch(event, form, page) {
+            if (event) event.preventDefault();
+
+            let pageInput = form.querySelector("input[name='Page']");
+            if (pageInput) {
+                pageInput.value = page;
+            }
+
+            let url = form.action;
+            let formData = new FormData(form);
+            let queryString = new URLSearchParams(formData).toString();
+            let target = form.getAttribute("data-target");
+
+            fetch(url + "?" + queryString, {
+                method: "GET"
+            })
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById(target).innerHTML = html;
+            })
+            .catch(() => {
+                alert("Không thể tải dữ liệu tìm kiếm.");
+            });
+
+            return false;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
+        });
+    </script>
+}

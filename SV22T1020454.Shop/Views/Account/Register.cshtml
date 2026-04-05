@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card content-box">
+        <div class="text-center mb-4">
+            <div class="fs-1 text-primary mb-2">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="fw-bold mb-2">Tạo tài khoản mới</h2>
+            <p class="text-muted mb-0">Đăng ký nhanh chỉ với email và mật khẩu</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+        }
+
+        <form asp-action="Register" method="post">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Email</label>
+                <input type="email"
+                       name="email"
+                       value="@ViewBag.Email"
+                       class="form-control form-control-lg"
+                       placeholder="Nhập email..." />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Mật khẩu</label>
+                <input type="password"
+                       name="password"
+                       class="form-control form-control-lg"
+                       placeholder="Nhập mật khẩu..." />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Nhập lại mật khẩu</label>
+                <input type="password"
+                       name="confirmPassword"
+                       class="form-control form-control-lg"
+                       placeholder="Nhập lại mật khẩu..." />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                Tạo tài khoản
+            </button>
+        </form>
+
+        <p class="mt-4 text-center mb-0">
+            Đã có tài khoản?
+            <a asp-controller="Account" asp-action="Login" class="text-decoration-none fw-semibold">
+                Đăng nhập ngay
+            </a>
+        </p>
+    </div>
+</div>

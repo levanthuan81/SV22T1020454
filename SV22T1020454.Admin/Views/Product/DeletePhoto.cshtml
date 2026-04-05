@@ -1,0 +1,67 @@
+﻿@model SV22T1020454.Models.Catalog.ProductPhoto
+@{
+    ViewBag.Title = "Xóa ảnh";
+}
+
+@section PageToolBar {
+    <a href="~/Product/Edit/@Model.ProductID#photos"
+       class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Xác nhận xóa ảnh
+        </h3>
+    </div>
+
+    <div class="card-body">
+        <div class="alert alert-warning">
+            Thao tác không thể hoàn tác.
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <img src="@(string.IsNullOrWhiteSpace(Model.Photo) ? Url.Content("~/images/products/nophoto.png") : Url.Content("~/images/products/" + Model.Photo))"
+                     class="img-thumbnail"
+                     style="max-height:220px;" />
+            </div>
+
+            <div class="col-md-8">
+                <p><strong>Mô tả:</strong> @Model.Description</p>
+                <p><strong>Thứ tự hiển thị:</strong> @Model.DisplayOrder</p>
+                <p>
+                    <strong>Trạng thái:</strong>
+                    @if (Model.IsHidden)
+                    {
+                        <span class="badge bg-secondary">Ẩn</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Hiện</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form id="formDelete" method="post" action="~/Product/DeletePhoto">
+        <input type="hidden" name="productID" value="@Model.ProductID" />
+        <input type="hidden" name="photoID" value="@Model.PhotoID" />
+
+        <div class="card-footer text-end">
+            <button class="btn btn-danger">
+                <i class="bi bi-trash"></i>
+                Xóa
+            </button>
+            <a href="~/Product/Edit/@Model.ProductID#photos"
+               class="btn btn-secondary ms-2">
+                Hủy
+            </a>
+        </div>
+    </form>
+</div>

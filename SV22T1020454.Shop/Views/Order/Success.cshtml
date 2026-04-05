@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="content-box text-center">
+    <h2 class="mt-3">Đặt hàng thành công</h2>
+    <p>Cảm ơn bạn đã mua hàng tại My Shop.</p>
+    <p>Mã đơn hàng của bạn: <strong>#@ViewBag.OrderID</strong></p>
+
+    <div class="mt-4 d-flex justify-content-center gap-2">
+        <a asp-controller="Order" asp-action="Index" class="btn btn-primary">Xem đơn hàng</a>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>
+    </div>
+</div>

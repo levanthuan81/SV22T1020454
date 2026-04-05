@@ -1,0 +1,44 @@
+﻿@model SV22T1020454.Models.Common.PagedResult<SV22T1020454.Models.Sales.OrderSearchInfo>
+@using SV22T1020454.Models.Sales
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+}
+
+<div class="content-box">
+    <h3 class="mb-4">Lịch sử mua hàng</h3>
+
+    @if (Model.DataItems == null || !Model.DataItems.Any())
+    {
+        <div class="alert alert-info">Bạn chưa có lịch sử mua hàng.</div>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Trạng thái</th>
+                    <th>Địa chỉ giao</th>
+                    <th width="120"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DataItems)
+                {
+                    <tr>
+                        <td>#@item.OrderID</td>
+                        <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.Status.GetDescription()</td>
+                        <td>@item.DeliveryAddress</td>
+                        <td>
+                            <a asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderID" class="btn btn-sm btn-primary">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

@@ -1,0 +1,67 @@
+﻿@model List<SV22T1020454.Models.Catalog.ProductAttribute>
+@{
+    ViewBag.Title = "Thuộc tính sản phẩm";
+    int productID = (int)ViewBag.ProductID;
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <a href="~/Product/CreateAttribute/@productID"
+           class="btn btn-success">
+            <i class="bi bi-plus-circle"></i>
+            Thêm thuộc tính
+        </a>
+
+        <a href="~/Product/Edit/@productID#attributes"
+           class="btn btn-secondary ms-2">
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Tên thuộc tính</th>
+                    <th>Giá trị</th>
+                    <th class="text-center" style="width:120px">Thứ tự</th>
+                    <th class="text-center" style="width:150px">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Chưa có thuộc tính nào
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.OrderBy(x => x.DisplayOrder))
+                    {
+                        <tr>
+                            <td>@item.AttributeName</td>
+                            <td>@item.AttributeValue</td>
+                            <td class="text-center">@item.DisplayOrder</td>
+                            <td class="text-center">
+                                <a href="~/Product/EditAttribute/@productID?attribute=@item.AttributeID"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="~/Product/DeleteAttribute/@productID?attribute=@item.AttributeID"
+                                   class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+﻿@model SV22T1020454.Models.Common.PagedResult<SV22T1020454.Models.Sales.OrderSearchInfo>
+@using SV22T1020454.Models.Sales
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    int pageCount = Model.PageSize > 0 ? (int)Math.Ceiling((double)Model.RowCount / Model.PageSize) : 1;
+}
+
+<div class="content-box">
+    <h3 class="mb-4">Đơn hàng của tôi</h3>
+
+    @if (Model.DataItems == null || !Model.DataItems.Any())
+    {
+        <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Trạng thái</th>
+                    <th>Địa chỉ giao</th>
+                    <th width="120"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DataItems)
+                {
+                    <tr>
+                        <td>#@item.OrderID</td>
+                        <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.Status.GetDescription()</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.DeliveryAddress) ? "Chưa cập nhật" : item.DeliveryAddress)</td>
+                        <td>
+                            <a asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderID" class="btn btn-sm btn-primary">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (pageCount > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @for (int p = 1; p <= pageCount; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
