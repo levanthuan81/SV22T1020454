@@ -3,16 +3,28 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SV22T1020454.BusinessLayers;
 using SV22T1020454.Models.Catalog;
 using SV22T1020454.Models.Common;
-using SV22T1020454.Shop;
 
 namespace SV22T1020454.Shop.Controllers
 {
     public class ProductController : Controller
     {
         private const string PRODUCT_SEARCH_CONDITION = "ProductSearchInput";
-        private const int PAGE_SIZE = 12;
+        private readonly IConfiguration _configuration;
 
-        public async Task<IActionResult> Index()
+        public ProductController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        private int PageSize
+        {
+            get
+            {
+                return int.TryParse(_configuration["PageSize"], out int pageSize) ? pageSize : 12;
+            }
+        }
+
+        public async Task<IActionResult> Index(int categoryId = 0)
         {
             ViewData["Title"] = "Sản phẩm";
 
@@ -22,19 +34,24 @@ namespace SV22T1020454.Shop.Controllers
                 input = new ProductSearchInput()
                 {
                     Page = 1,
-                    PageSize = PAGE_SIZE,
+                    PageSize = PageSize,
                     SearchValue = "",
-                    CategoryID = 0,
+                    CategoryID = categoryId,
                     SupplierID = 0,
                     MinPrice = 0,
                     MaxPrice = 0
                 };
             }
+            else if (categoryId > 0)
+            {
+                input.CategoryID = categoryId;
+                input.Page = 1;
+            }
 
             var categories = await CatalogDataService.ListCategoriesAsync(new PaginationSearchInput()
             {
                 Page = 1,
-                PageSize = 0,
+                PageSize = 100,
                 SearchValue = ""
             });
 
@@ -47,15 +64,13 @@ namespace SV22T1020454.Shop.Controllers
         public async Task<IActionResult> Search(ProductSearchInput input)
         {
             if (input == null)
-            {
                 input = new ProductSearchInput();
-            }
 
             if (input.Page < 1)
                 input.Page = 1;
 
             if (input.PageSize <= 0)
-                input.PageSize = PAGE_SIZE;
+                input.PageSize = PageSize;
 
             input.SearchValue ??= "";
             input.SupplierID = 0;
@@ -85,7 +100,7 @@ namespace SV22T1020454.Shop.Controllers
             var input = new ProductSearchInput()
             {
                 Page = 1,
-                PageSize = PAGE_SIZE,
+                PageSize = PageSize,
                 SearchValue = "",
                 CategoryID = 0,
                 SupplierID = 0,

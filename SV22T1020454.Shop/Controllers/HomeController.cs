@@ -9,22 +9,32 @@ namespace SV22T1020454.Shop.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly IConfiguration _configuration;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IConfiguration configuration)
         {
             _logger = logger;
+            _configuration = configuration;
         }
 
-        public async Task<IActionResult> Index()
+        private int PageSize
+        {
+            get
+            {
+                return int.TryParse(_configuration["PageSize"], out int pageSize) ? pageSize : 12;
+            }
+        }
+
+        public async Task<IActionResult> Index(int categoryId = 0, string searchValue = "", int page = 1)
         {
             ViewData["Title"] = "Trang chủ";
 
             var input = new ProductSearchInput()
             {
                 Page = 1,
-                PageSize = 8,
+                PageSize = PageSize,
                 SearchValue = "",
-                CategoryID = 0,
+                CategoryID = categoryId,
                 SupplierID = 0,
                 MinPrice = 0,
                 MaxPrice = 0

@@ -2,9 +2,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SV22T1020454.Admin;
 using SV22T1020454.BusinessLayers;
-using SV22T1020454.Models.Security;
 
 namespace SV22T1020454.Admin.Controllers
 {

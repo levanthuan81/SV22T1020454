@@ -2,11 +2,16 @@
 @using SV22T1020454.Models.Sales
 @{
     ViewData["Title"] = "Lịch sử mua hàng";
+    int pageCount = Model.PageSize > 0 ? (int)Math.Ceiling((double)Model.RowCount / Model.PageSize) : 1;
 }
 
 <div class="content-box">
-    <h3 class="mb-4">Lịch sử mua hàng</h3>
-
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">Lịch sử mua hàng</h3>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+            Quay lại
+        </a>
+    </div>
     @if (Model.DataItems == null || !Model.DataItems.Any())
     {
         <div class="alert alert-info">Bạn chưa có lịch sử mua hàng.</div>
@@ -20,7 +25,7 @@
                     <th>Ngày đặt</th>
                     <th>Trạng thái</th>
                     <th>Địa chỉ giao</th>
-                    <th width="120"></th>
+                    <th width="120" class="text-center"></th>
                 </tr>
             </thead>
             <tbody>
@@ -29,9 +34,32 @@
                     <tr>
                         <td>#@item.OrderID</td>
                         <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@item.Status.GetDescription()</td>
-                        <td>@item.DeliveryAddress</td>
                         <td>
+                            @switch (item.Status)
+                            {
+                                case OrderStatusEnum.New:
+                                    <span class="badge bg-secondary">@item.Status.GetDescription()</span>
+                                    break;
+                                case OrderStatusEnum.Accepted:
+                                    <span class="badge bg-primary">@item.Status.GetDescription()</span>
+                                    break;
+                                case OrderStatusEnum.Shipping:
+                                    <span class="badge bg-warning text-dark">@item.Status.GetDescription()</span>
+                                    break;
+                                case OrderStatusEnum.Completed:
+                                    <span class="badge bg-success">@item.Status.GetDescription()</span>
+                                    break;
+                                case OrderStatusEnum.Cancelled:
+                                case OrderStatusEnum.Rejected:
+                                    <span class="badge bg-danger">@item.Status.GetDescription()</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-light text-dark">@item.Status.GetDescription()</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.DeliveryAddress) ? "Chưa cập nhật" : item.DeliveryAddress)</td>
+                        <td class="text-center">
                             <a asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderID" class="btn btn-sm btn-primary">
                                 Chi tiết
                             </a>
@@ -40,5 +68,19 @@
                 }
             </tbody>
         </table>
+
+        @if (pageCount > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @for (int p = 1; p <= pageCount; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="History" asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
     }
 </div>

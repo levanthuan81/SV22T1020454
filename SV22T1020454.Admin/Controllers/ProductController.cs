@@ -7,9 +7,18 @@ using SV22T1020454.Models.Common;
 
 namespace SV22T1020454.Admin.Controllers
 {
+    /// <summary>
+    /// Thực hiện các chức năng quản lý mặt hàng trong hệ thống,
+    /// bao gồm tìm kiếm, thêm mới, cập nhật, xóa mặt hàng,
+    /// quản lý thuộc tính và hình ảnh của mặt hàng.
+    /// </summary>
     [Authorize(Roles = WebUserRoles.DataManager + "," + WebUserRoles.Administrator)]
     public class ProductController : Controller
     {
+        /// <summary>
+        /// Chuẩn bị dữ liệu cho các danh sách chọn trên giao diện mặt hàng,
+        /// bao gồm loại hàng và nhà cung cấp.
+        /// </summary>
         private async Task PrepareSelectListsAsync()
         {
             var categories = await CatalogDataService.ListCategoriesAsync(new PaginationSearchInput()
@@ -29,10 +38,10 @@ namespace SV22T1020454.Admin.Controllers
             ViewBag.Categories = new SelectList(categories.DataItems, "CategoryID", "CategoryName");
             ViewBag.Suppliers = new SelectList(suppliers.DataItems, "SupplierID", "SupplierName");
         }
+
         /// <summary>
-        /// Danh sách sản phẩm 
+        /// Hiển thị giao diện nhập điều kiện tìm kiếm và danh sách mặt hàng.
         /// </summary>
-        /// <returns></returns>
         public async Task<IActionResult> Index()
         {
             var input = ApplicationContext.GetSessionData<ProductSearchInput>("ProductSearchInput");
@@ -69,6 +78,12 @@ namespace SV22T1020454.Admin.Controllers
             return PartialView(result);
         }
 
+        /// <summary>
+        /// Hiển thị thông tin chi tiết của một mặt hàng,
+        /// bao gồm loại hàng, nhà cung cấp, thuộc tính và hình ảnh.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng cần xem chi tiết.</param>
+        /// <returns>View hiển thị chi tiết mặt hàng.</returns>
         public async Task<IActionResult> Detail(int id)
         {
             ViewBag.Title = "Chi tiết sản phẩm";
@@ -116,6 +131,10 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện bổ sung mặt hàng mới.
+        /// </summary>
+        /// <returns>View nhập thông tin mặt hàng.</returns>
         public async Task<IActionResult> Create()
         {
             ViewBag.Title = "Bổ sung mặt hàng";
@@ -132,6 +151,11 @@ namespace SV22T1020454.Admin.Controllers
             return View("Edit", model);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện cập nhật thông tin mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng cần cập nhật.</param>
+        /// <returns>View cập nhật mặt hàng.</returns>
         public async Task<IActionResult> Edit(int id)
         {
             ViewBag.Title = "Cập nhật mặt hàng";
@@ -148,7 +172,12 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
-
+        /// <summary>
+        /// Lưu thông tin mặt hàng sau khi thêm mới hoặc cập nhật.
+        /// </summary>
+        /// <param name="data">Thông tin mặt hàng cần lưu.</param>
+        /// <param name="uploadPhoto">File ảnh đại diện của mặt hàng.</param>
+        /// <returns>Điều hướng về trang danh sách nếu lưu thành công, ngược lại quay lại form nhập liệu.</returns>
         [HttpPost]
         public async Task<IActionResult> SaveData(Product data, IFormFile? uploadPhoto)
         {
@@ -209,7 +238,12 @@ namespace SV22T1020454.Admin.Controllers
             return RedirectToAction("Index");
         }
 
-
+        /// <summary>
+        /// Lưu thông tin ảnh của mặt hàng sau khi thêm mới hoặc cập nhật.
+        /// </summary>
+        /// <param name="data">Thông tin ảnh mặt hàng.</param>
+        /// <param name="uploadPhoto">File ảnh được tải lên.</param>
+        /// <returns>Điều hướng về màn hình cập nhật mặt hàng tại khu vực ảnh.</returns>
         [HttpPost]
         public async Task<IActionResult> SavePhoto(ProductPhoto data, IFormFile? uploadPhoto)
         {
@@ -257,7 +291,11 @@ namespace SV22T1020454.Admin.Controllers
         }
 
 
-
+        /// <summary>
+        /// Hiển thị giao diện xác nhận xóa mặt hàng hoặc thực hiện xóa mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng cần xóa.</param>
+        /// <returns>View xác nhận xóa hoặc điều hướng về danh sách.</returns>
         public async Task<IActionResult> Delete(int id)
         {
             if (Request.Method == "POST")
@@ -276,6 +314,11 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
+        /// <summary>
+        /// Hiển thị danh sách các thuộc tính của một mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <returns>View danh sách thuộc tính.</returns>
         public async Task<IActionResult> ListAttribute(int id)
         {
             ViewBag.Title = "Thuộc tính mặt hàng";
@@ -285,7 +328,11 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
-
+        /// <summary>
+        /// Hiển thị danh sách các thuộc tính của một mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <returns>View danh sách thuộc tính.</returns>
         public IActionResult CreateAttribute(int id)
         {
             ViewBag.Title = "Bổ sung thuộc tính";
@@ -300,6 +347,12 @@ namespace SV22T1020454.Admin.Controllers
             return View("EditAttribute", model);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện cập nhật thuộc tính của mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <param name="attribute">Mã thuộc tính cần cập nhật.</param>
+        /// <returns>View cập nhật thuộc tính.</returns>
         public async Task<IActionResult> EditAttribute(int id, long attribute)
         {
             ViewBag.Title = "Cập nhật thuộc tính";
@@ -311,7 +364,11 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
-
+        /// <summary>
+        /// Lưu thông tin thuộc tính của mặt hàng sau khi thêm mới hoặc cập nhật.
+        /// </summary>
+        /// <param name="data">Thông tin thuộc tính cần lưu.</param>
+        /// <returns>Điều hướng về màn hình cập nhật mặt hàng tại khu vực thuộc tính.</returns>
         [HttpPost]
         public async Task<IActionResult> SaveAttribute(ProductAttribute data)
         {
@@ -339,6 +396,13 @@ namespace SV22T1020454.Admin.Controllers
 
             return Redirect(Url.Action("Edit", "Product", new { id = data.ProductID }) + "#attributes");
         }
+
+        /// <summary>
+        /// Hiển thị giao diện xác nhận xóa thuộc tính của mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <param name="attribute">Mã thuộc tính cần xóa.</param>
+        /// <returns>View xác nhận xóa thuộc tính.</returns>
         [HttpGet]
         public async Task<IActionResult> DeleteAttribute(int id, long attribute)
         {
@@ -351,6 +415,13 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
+        /// <summary>
+        /// Thực hiện xóa thuộc tính của mặt hàng.
+        /// </summary>
+        /// <param name="productID">Mã mặt hàng.</param>
+        /// <param name="attributeID">Mã thuộc tính cần xóa.</param>
+        /// <param name="submit">Giá trị nút submit.</param>
+        /// <returns>Điều hướng về màn hình cập nhật mặt hàng tại khu vực thuộc tính.</returns>
         [HttpPost]
         public async Task<IActionResult> DeleteAttribute(int productID, long attributeID, string submit = "")
         {
@@ -358,11 +429,11 @@ namespace SV22T1020454.Admin.Controllers
             return Redirect(Url.Action("Edit", "Product", new { id = productID }) + "#attributes");
         }
 
-
-
-        //======================
-
-
+        /// <summary>
+        /// Hiển thị danh sách ảnh của một mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <returns>View danh sách ảnh.</returns>
         public async Task<IActionResult> ListPhoto(int id)
         {
             ViewBag.Title = "Hình ảnh mặt hàng";
@@ -372,6 +443,11 @@ namespace SV22T1020454.Admin.Controllers
             return View(data);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện bổ sung ảnh mới cho mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <returns>View nhập ảnh mặt hàng.</returns>
         public IActionResult CreatePhoto(int id)
         {
             ViewBag.Title = "Bổ sung ảnh";
@@ -389,6 +465,12 @@ namespace SV22T1020454.Admin.Controllers
             return View("EditPhoto", model);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện cập nhật ảnh của mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <param name="photoId">Mã ảnh cần cập nhật.</param>
+        /// <returns>View cập nhật ảnh mặt hàng.</returns>
         public async Task<IActionResult> EditPhoto(int id, long photoId)
         {
             ViewBag.Title = "Cập nhật ảnh";
@@ -400,6 +482,12 @@ namespace SV22T1020454.Admin.Controllers
             return View("EditPhoto", data);
         }
 
+        /// <summary>
+        /// Hiển thị giao diện xác nhận xóa ảnh của mặt hàng.
+        /// </summary>
+        /// <param name="id">Mã mặt hàng.</param>
+        /// <param name="photoId">Mã ảnh cần xóa.</param>
+        /// <returns>View xác nhận xóa ảnh.</returns>
         [HttpGet]
         public async Task<IActionResult> DeletePhoto(int id, long photoId)
         {
@@ -411,6 +499,14 @@ namespace SV22T1020454.Admin.Controllers
 
             return View(data);
         }
+    
+        /// <summary>
+        /// Thực hiện xóa ảnh của mặt hàng.
+        /// </summary>
+        /// <param name="productID">Mã mặt hàng.</param>
+        /// <param name="photoID">Mã ảnh cần xóa.</param>
+        /// <param name="submit">Giá trị nút submit.</param>
+        /// <returns>Điều hướng về màn hình cập nhật mặt hàng tại khu vực ảnh.</returns>
         [HttpPost]
         public async Task<IActionResult> DeletePhoto(int productID, long photoID, string submit = "")
         {

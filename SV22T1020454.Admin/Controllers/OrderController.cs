@@ -514,8 +514,7 @@ namespace SV22T1020454.Admin.Controllers
             return RedirectToAction("Detail", new { id });
         }
 
-        // ===== XÓA ĐƠN HÀNG =====
-
+        // ===== XÓA ĐƠN HÀNG ====
         [HttpGet]
         [Authorize(Roles = WebUserRoles.Administrator)]
         public async Task<IActionResult> Delete(int id)

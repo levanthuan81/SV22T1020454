@@ -9,7 +9,36 @@ html {
         font-size: 16px;
     }
 }
+.cart-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0 !important;
+}
 
+.cart-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.cart-badge {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
 :root {
     --primary: #2563eb;
     --primary-hover: #1d4ed8;

@@ -1,6 +1,7 @@
 ﻿using SV22T1020454.DataLayers.Interfaces;
 using SV22T1020454.DataLayers.SQLServer;
 using SV22T1020454.Models.Common;
+using SV22T1020454.Models.DataDictionary;
 using SV22T1020454.Models.Sales;
 
 namespace SV22T1020454.BusinessLayers
@@ -94,6 +95,10 @@ namespace SV22T1020454.BusinessLayers
             if (order.Status != OrderStatusEnum.New)
                 return false;
 
+            var details = await orderDB.ListDetailsAsync(orderID);
+            if (details == null || !details.Any())
+                return false;
+
             order.EmployeeID = employeeID;
             order.AcceptTime = DateTime.Now;
             order.Status = OrderStatusEnum.Accepted;
@@ -179,6 +184,48 @@ namespace SV22T1020454.BusinessLayers
             return await orderDB.UpdateAsync(order);
         }
 
+        public static async Task<int> CheckoutAsync(
+          int customerID,
+          string deliveryProvince,
+          string deliveryAddress,
+          List<CartItem> cart,
+          List<Province> provinces)
+            {
+                deliveryProvince = deliveryProvince?.Trim() ?? "";
+                deliveryAddress = deliveryAddress?.Trim() ?? "";
+
+                if (customerID <= 0)
+                    return 0;
+
+                if (cart == null || !cart.Any())
+                    return 0;
+
+                if (string.IsNullOrWhiteSpace(deliveryProvince))
+                    return 0;
+
+                if (string.IsNullOrWhiteSpace(deliveryAddress))
+                    return 0;
+
+                bool provinceExists = provinces.Any(p => p.ProvinceName == deliveryProvince);
+                if (!provinceExists)
+                    return 0;
+
+                int orderId = await AddOrderAsync(customerID, deliveryProvince, deliveryAddress);
+                if (orderId <= 0)
+                    return 0;
+
+                foreach (var item in cart)
+                {
+                    bool result = await AddDetailAsync(orderId, item.ProductID, item.Quantity, item.SalePrice);
+                    if (!result)
+                    {
+                        await DeleteOrderAsync(orderId);
+                        return 0;
+                    }
+                }
+
+                return orderId;
+            }
         #endregion
 
         #region Order Detail

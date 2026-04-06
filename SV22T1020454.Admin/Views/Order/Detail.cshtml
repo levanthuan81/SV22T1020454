@@ -2,6 +2,9 @@
 @using SV22T1020454.Models.Sales
 @{
     ViewBag.Title = "Chi tiết đơn hàng";
+    var details = ViewBag.OrderDetails as List<SV22T1020454.Models.Sales.OrderDetailViewInfo>
+                  ?? new List<SV22T1020454.Models.Sales.OrderDetailViewInfo>();
+    var hasDetails = details.Any();
 }
 
 @section PageToolBar {
@@ -19,7 +22,10 @@
             <ul class="dropdown-menu">
                 @if (Model.Status == OrderStatusEnum.New)
                 {
-                    <li><a class="dropdown-item open-modal" href="~/Order/Accept/@Model.OrderID">Duyệt đơn hàng</a></li>
+                    @if (hasDetails)
+                    {
+                        <li><a class="dropdown-item open-modal" href="~/Order/Accept/@Model.OrderID">Duyệt đơn hàng</a></li>
+                    }
                     <li><a class="dropdown-item text-danger open-modal" href="~/Order/Reject/@Model.OrderID">Từ chối đơn hàng</a></li>
                     <li><a class="dropdown-item text-danger open-modal" href="~/Order/Cancel/@Model.OrderID">Hủy đơn hàng</a></li>
                 }
@@ -169,7 +175,6 @@
             </thead>
             <tbody>
                 @{
-                    var details = ViewBag.OrderDetails as List<SV22T1020454.Models.Sales.OrderDetailViewInfo>;
                     int stt = 1;
                 }
                 @if (details != null)

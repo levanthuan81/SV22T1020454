@@ -156,29 +156,29 @@ namespace SV22T1020454.DataLayers.SQLServer
             using var connection = new SqlConnection(_connectionString);
 
             string sql = @"
-        INSERT INTO Customers
-        (
-            CustomerName,
-            ContactName,
-            Province,
-            Address,
-            Phone,
-            Email,
-            Password,
-            IsLocked
-        )
-        VALUES
-        (
-            @CustomerName,
-            @ContactName,
-            @Province,
-            @Address,
-            @Phone,
-            @Email,
-            @Password,
-            @IsLocked
-        );
-        SELECT CAST(SCOPE_IDENTITY() AS INT);";
+    INSERT INTO Customers
+    (
+        CustomerName,
+        ContactName,
+        Province,
+        Address,
+        Phone,
+        Email,
+        Password,
+        IsLocked
+    )
+    VALUES
+    (
+        @CustomerName,
+        @ContactName,
+        @Province,
+        @Address,
+        @Phone,
+        @Email,
+        @Password,
+        @IsLocked
+    );
+    SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             var parameters = new
             {
@@ -188,7 +188,7 @@ namespace SV22T1020454.DataLayers.SQLServer
                 data.Address,
                 data.Phone,
                 data.Email,
-                Password = password,
+                Password = CryptHelper.HashMD5(password),
                 IsLocked = false
             };
 

@@ -149,9 +149,6 @@ namespace SV22T1020454.Shop.Controllers
             return View();
         }
 
-       
-
-
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> ChangePassword(string oldPassword, string newPassword, string confirmPassword)

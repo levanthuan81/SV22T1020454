@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using SV22T1020454.BusinessLayers;
+using SV22T1020454.Models.Common;
 using SV22T1020454.Models.Sales;
 using SV22T1020454.Shop.AppCodes;
 
@@ -10,24 +12,37 @@ namespace SV22T1020454.Shop.Controllers
     public class OrderController : Controller
     {
         private const string SHOPPING_CART = "SHOPPING_CART";
+        private readonly IConfiguration _configuration;
+
+        public OrderController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        private int OrderPageSize
+        {
+            get
+            {
+                return int.TryParse(_configuration["OrderPageSize"], out int pageSize) ? pageSize : 10;
+            }
+        }
 
         private List<CartItem> GetShoppingCart()
         {
             var cart = HttpContext.Session.GetObject<List<CartItem>>(SHOPPING_CART);
-            if (cart == null)
-                cart = new List<CartItem>();
-
-            return cart;
-        }
-
-        private void SaveShoppingCart(List<CartItem> cart)
-        {
-            HttpContext.Session.SetObject(SHOPPING_CART, cart);
+            return cart ?? new List<CartItem>();
         }
 
         private void ClearShoppingCart()
         {
             HttpContext.Session.Remove(SHOPPING_CART);
+        }
+
+        private int GetCurrentCustomerId()
+        {
+            int customerId = 0;
+            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            return customerId;
         }
 
         [HttpGet]
@@ -39,8 +54,7 @@ namespace SV22T1020454.Shop.Controllers
             if (!cart.Any())
                 return RedirectToAction("Index", "Cart");
 
-            int customerId = 0;
-            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            int customerId = GetCurrentCustomerId();
             if (customerId <= 0)
                 return RedirectToAction("Login", "Account");
 
@@ -48,9 +62,8 @@ namespace SV22T1020454.Shop.Controllers
             if (customer == null)
                 return RedirectToAction("Login", "Account");
 
-            var provinces = await DictionaryDataService.ListProvincesAsync();
             ViewBag.Customer = customer;
-            ViewBag.Provinces = provinces;
+            ViewBag.Provinces = await DictionaryDataService.ListProvincesAsync();
 
             return View(cart);
         }
@@ -65,8 +78,7 @@ namespace SV22T1020454.Shop.Controllers
             if (!cart.Any())
                 return RedirectToAction("Index", "Cart");
 
-            int customerId = 0;
-            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            int customerId = GetCurrentCustomerId();
             if (customerId <= 0)
                 return RedirectToAction("Login", "Account");
 
@@ -78,43 +90,18 @@ namespace SV22T1020454.Shop.Controllers
             ViewBag.Customer = customer;
             ViewBag.Provinces = provinces;
 
-            deliveryProvince = string.IsNullOrWhiteSpace(deliveryProvince) ? "" : deliveryProvince.Trim();
-            deliveryAddress = string.IsNullOrWhiteSpace(deliveryAddress) ? "" : deliveryAddress.Trim();
+            int orderId = await SalesDataService.CheckoutAsync(
+                customerId,
+                deliveryProvince,
+                deliveryAddress,
+                cart,
+                provinces
+            );
 
-            if (string.IsNullOrWhiteSpace(deliveryProvince) || string.IsNullOrWhiteSpace(deliveryAddress))
-            {
-                ViewBag.Error = "Vui lòng nhập đầy đủ thông tin giao hàng";
-                return View(cart);
-            }
-
-            bool provinceExists = provinces.Any(p => p.ProvinceName == deliveryProvince);
-            if (!provinceExists)
-            {
-                ViewBag.Error = "Tỉnh/Thành không hợp lệ";
-                return View(cart);
-            }
-
-            int orderId = await SalesDataService.AddOrderAsync(customerId, deliveryProvince, deliveryAddress);
             if (orderId <= 0)
             {
-                ViewBag.Error = "Không thể tạo đơn hàng";
+                ViewBag.Error = "Không thể đặt hàng. Vui lòng kiểm tra lại thông tin giao hàng.";
                 return View(cart);
-            }
-
-            foreach (var item in cart)
-            {
-                bool result = await SalesDataService.AddDetailAsync(
-                    orderId,
-                    item.ProductID,
-                    item.Quantity,
-                    item.SalePrice
-                );
-
-                if (!result)
-                {
-                    ViewBag.Error = "Không thể lưu chi tiết đơn hàng";
-                    return View(cart);
-                }
             }
 
             ClearShoppingCart();
@@ -122,9 +109,21 @@ namespace SV22T1020454.Shop.Controllers
         }
 
         [HttpGet]
-        public IActionResult Success(int id = 0)
+        public async Task<IActionResult> Success(int id = 0)
         {
             ViewData["Title"] = "Đặt hàng thành công";
+
+            if (id <= 0)
+                return RedirectToAction("Index", "Home");
+
+            int customerId = GetCurrentCustomerId();
+            if (customerId <= 0)
+                return RedirectToAction("Login", "Account");
+
+            var order = await SalesDataService.GetOrderAsync(id);
+            if (order == null || order.CustomerID != customerId)
+                return RedirectToAction("Index", "Home");
+
             ViewBag.OrderID = id;
             return View();
         }
@@ -134,15 +133,14 @@ namespace SV22T1020454.Shop.Controllers
         {
             ViewData["Title"] = "Đơn hàng của tôi";
 
-            int customerId = 0;
-            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            int customerId = GetCurrentCustomerId();
             if (customerId <= 0)
                 return RedirectToAction("Login", "Account");
 
             var input = new OrderSearchInput()
             {
-                Page = page,
-                PageSize = 10,
+                Page = 1,
+                PageSize = 1000,
                 SearchValue = "",
                 CustomerID = customerId,
                 Status = 0,
@@ -151,7 +149,31 @@ namespace SV22T1020454.Shop.Controllers
             };
 
             var data = await SalesDataService.ListOrdersAsync(input);
-            return View(data);
+
+            var processingOrders = data.DataItems
+                .Where(x => x.Status == OrderStatusEnum.New
+                         || x.Status == OrderStatusEnum.Accepted
+                         || x.Status == OrderStatusEnum.Shipping)
+                .OrderByDescending(x => x.OrderTime)
+                .ToList();
+
+            int pageSize = OrderPageSize;
+            int rowCount = processingOrders.Count;
+
+            var pageData = processingOrders
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            var result = new PagedResult<OrderSearchInfo>()
+            {
+                Page = page,
+                PageSize = pageSize,
+                RowCount = rowCount,
+                DataItems = pageData
+            };
+
+            return View(result);
         }
 
         [HttpGet]
@@ -162,8 +184,7 @@ namespace SV22T1020454.Shop.Controllers
             if (id <= 0)
                 return RedirectToAction("Index");
 
-            int customerId = 0;
-            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            int customerId = GetCurrentCustomerId();
             if (customerId <= 0)
                 return RedirectToAction("Login", "Account");
 
@@ -182,15 +203,14 @@ namespace SV22T1020454.Shop.Controllers
         {
             ViewData["Title"] = "Lịch sử mua hàng";
 
-            int customerId = 0;
-            int.TryParse(User.FindFirst("UserId")?.Value, out customerId);
+            int customerId = GetCurrentCustomerId();
             if (customerId <= 0)
                 return RedirectToAction("Login", "Account");
 
             var input = new OrderSearchInput()
             {
-                Page = page,
-                PageSize = 10,
+                Page = 1,
+                PageSize = 1000,
                 SearchValue = "",
                 CustomerID = customerId,
                 Status = 0,
@@ -199,7 +219,31 @@ namespace SV22T1020454.Shop.Controllers
             };
 
             var data = await SalesDataService.ListOrdersAsync(input);
-            return View(data);
+
+            var historyOrders = data.DataItems
+                .Where(x => x.Status == OrderStatusEnum.Completed
+                         || x.Status == OrderStatusEnum.Cancelled
+                         || x.Status == OrderStatusEnum.Rejected)
+                .OrderByDescending(x => x.OrderTime)
+                .ToList();
+
+            int pageSize = OrderPageSize;
+            int rowCount = historyOrders.Count;
+
+            var pageData = historyOrders
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            var result = new PagedResult<OrderSearchInfo>()
+            {
+                Page = page,
+                PageSize = pageSize,
+                RowCount = rowCount,
+                DataItems = pageData
+            };
+
+            return View(result);
         }
     }
 }

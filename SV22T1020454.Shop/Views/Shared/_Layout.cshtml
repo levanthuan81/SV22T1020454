@@ -1,7 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Http
+@using SV22T1020454.Shop.AppCodes
+@using SV22T1020454.Models.Sales
+<!DOCTYPE html>
 <html lang="vi">
 @{
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+        List<CartItem> cart = Context.Session.GetObject<List<CartItem>>("SHOPPING_CART") ?? new List<CartItem>();
+        int cartItemCount = cart.Sum(x => x.Quantity);
 }
 <head>
     <meta charset="utf-8" />
@@ -41,56 +48,68 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Cart" ? "active" : "")"
-                               asp-controller="Cart" asp-action="Index">
-                                Giỏ hàng
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Order" ? "active" : "")"
+                            <a class="nav-link @((currentController == "Order" && currentAction == "Index") ? "active" : "")"
                                asp-controller="Order" asp-action="Index">
                                 Đơn hàng của tôi
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @((currentController == "Order" && currentAction == "History") ? "active" : "")"
+                               asp-controller="Order" asp-action="History">
+                                Lịch sử mua hàng
+                            </a>
+                        </li>
                     </ul>
 
-                    @if (User.Identity != null && User.Identity.IsAuthenticated)
-                    {
-                        <div class="dropdown">
-                            <button class="btn btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                Xin chào, @(User.FindFirst("DisplayName")?.Value ?? User.Identity.Name)
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
-                                        Thông tin cá nhân
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
-                                        Đổi mật khẩu
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                                        <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="d-flex gap-2">
-                            <a class="btn btn-outline-primary rounded-pill px-3" asp-controller="Account" asp-action="Login">
-                                Đăng nhập
-                            </a>
-                            <a class="btn btn-primary rounded-pill px-3" asp-controller="Account" asp-action="Register">
-                                Đăng ký
-                            </a>
-                        </div>
-                    }
+                    <div class="d-flex align-items-center gap-3">
+                        <a class="nav-link cart-nav-link @(currentController == "Cart" ? "active" : "")"
+                           asp-controller="Cart" asp-action="Index"
+                           title="Giỏ hàng">
+                            <i class="bi bi-cart3 cart-icon"></i>
+                            @if (cartItemCount > 0)
+                            {
+                                <span class="cart-badge">@cartItemCount</span>
+                            }
+                        </a>
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    Xin chào, @(User.FindFirst("DisplayName")?.Value ?? User.Identity.Name)
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                            Thông tin cá nhân
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+                                            Đổi mật khẩu
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                            <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-outline-primary rounded-pill px-3" asp-controller="Account" asp-action="Login">
+                                    Đăng nhập
+                                </a>
+                                <a class="btn btn-primary rounded-pill px-3" asp-controller="Account" asp-action="Register">
+                                    Đăng ký
+                                </a>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>

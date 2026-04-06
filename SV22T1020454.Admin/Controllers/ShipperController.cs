@@ -1,15 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SV22T1020454.BusinessLayers;
 using SV22T1020454.Models.Common;
 using SV22T1020454.Models.Partner;
 
 namespace SV22T1020454.Admin.Controllers
 {
 
-    /// <summary>
-    /// Test phân quyền cho trang admin
-    /// </summary>
     [Authorize(Roles = WebUserRoles.DataManager + "," + WebUserRoles.Administrator)]
     public class ShipperController : Controller
     {

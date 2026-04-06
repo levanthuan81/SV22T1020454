@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SV22T1020454.BusinessLayers;
 using SV22T1020454.Models.Common;
 using SV22T1020454.Models.Partner;
 
@@ -63,6 +62,7 @@ namespace SV22T1020454.Admin.Controllers
 
             return View(model);
         }
+      
         [HttpPost]
         public async Task<IActionResult> SaveData(Supplier data)
         {

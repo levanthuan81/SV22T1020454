@@ -16,10 +16,15 @@ namespace SV22T1020454.Admin.Controllers
             _logger = logger;
         }
 
-        public async Task<IActionResult> Index()
+        //public async Task<IActionResult> Index()
+        //{
+        //    var model = await ReportDataService.GetDashboardDataAsync();
+        //    return View(model);
+        //}
+
+        public IActionResult Index()
         {
-            var model = await ReportDataService.GetDashboardDataAsync();
-            return View(model);
+            return View();
         }
 
         public IActionResult Privacy()
