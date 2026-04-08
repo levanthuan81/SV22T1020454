@@ -106,5 +106,8 @@ namespace SV22T1020454.DataLayers.Interfaces
         /// <param name="photoID"></param>
         /// <returns></returns>
         Task<bool> DeletePhotoAsync(long photoID);
+
+        Task<PagedResult<Product>> ListSellingAsync(ProductSearchInput input);
+        Task<Product?> GetSellingAsync(int productID);
     }
 }

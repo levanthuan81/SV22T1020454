@@ -10,10 +10,15 @@
     decimal totalAmount = Model.Sum(x => x.TotalPrice);
 }
 
+<div class="mb-4">
+    <h1 class="section-title mb-1">Đặt hàng</h1>
+    <p class="section-subtitle">Xác nhận thông tin giao hàng và kiểm tra đơn trước khi hoàn tất</p>
+</div>
+
 <div class="row g-4">
-    <div class="col-md-7">
-        <div class="content-box">
-            <h4 class="mb-3">Thông tin giao hàng</h4>
+    <div class="col-lg-7">
+        <div class="checkout-card">
+            <h5 class="summary-title">Thông tin giao hàng</h5>
 
             @if (ViewBag.Error != null)
             {
@@ -22,12 +27,12 @@
 
             <form asp-action="Checkout" method="post">
                 <div class="mb-3">
-                    <label class="form-label">Khách hàng</label>
+                    <label class="form-label fw-semibold">Khách hàng</label>
                     <input type="text" class="form-control" value="@customer?.CustomerName" readonly />
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Tỉnh/Thành nhận hàng</label>
+                    <label class="form-label fw-semibold">Tỉnh/Thành nhận hàng</label>
                     <select name="deliveryProvince" class="form-select" required>
                         <option value="">-- Chọn tỉnh/thành --</option>
                         @foreach (var item in provinces)
@@ -44,45 +49,48 @@
                     </select>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Địa chỉ nhận hàng</label>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Địa chỉ nhận hàng</label>
                     <input type="text" name="deliveryAddress" class="form-control" value="@customer?.Address" required />
                 </div>
 
-                <button type="submit" class="btn btn-primary">Xác nhận đặt hàng</button>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check2-circle me-1"></i>Xác nhận đặt hàng
+                </button>
             </form>
         </div>
     </div>
 
-    <div class="col-md-5">
-        <div class="content-box">
-            <h4 class="mb-3">Đơn hàng của bạn</h4>
+    <div class="col-lg-5">
+        <div class="summary-card">
+            <h5 class="summary-title">Đơn hàng của bạn</h5>
 
-            <table class="table table-bordered">
-                <thead class="table-light">
-                    <tr>
-                        <th>Tên hàng</th>
-                        <th width="80">SL</th>
-                        <th width="120">Tiền</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
+            <div class="order-table-wrap table-responsive">
+                <table class="table mb-0">
+                    <thead>
                         <tr>
-                            <td>@item.ProductName</td>
-                            <td>@item.Quantity</td>
-                            <td>@item.TotalPrice.ToString("N0") đ</td>
+                            <th>Tên hàng</th>
+                            <th width="70" class="text-center">SL</th>
+                            <th width="120" class="text-end">Tiền</th>
                         </tr>
-                    }
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="2" class="text-end">Tổng cộng</th>
-                        <th class="text-danger">@totalAmount.ToString("N0") đ</th>
-                    </tr>
-                </tfoot>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.TotalPrice.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-row total mt-3">
+                <span>Tổng cộng</span>
+                <span>@totalAmount.ToString("N0") đ</span>
+            </div>
         </div>
     </div>
 </div>

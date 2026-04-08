@@ -4,53 +4,52 @@
     Layout = null;
 }
 
-<div class="content-box">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">Danh sách sản phẩm</h4>
-        <span class="text-muted">Có <strong>@Model.RowCount</strong> sản phẩm</span>
+<div class="result-shell">
+    <div class="result-head">
+        <div>
+            <h3 class="section-title mb-1">Danh sách sản phẩm</h3>
+            <p class="section-subtitle">Kết quả tìm kiếm phù hợp với bộ lọc của bạn</p>
+        </div>
+        <span class="result-count">@Model.RowCount sản phẩm</span>
     </div>
 
     @if (Model.DataItems == null || !Model.DataItems.Any())
     {
-        <div class="alert alert-info mb-0">
-            Không tìm thấy sản phẩm phù hợp.
+        <div class="empty-box">
+            <i class="bi bi-search"></i>
+            <h5 class="fw-bold">Không tìm thấy sản phẩm phù hợp</h5>
+            <p class="text-muted mb-0">Hãy thử thay đổi từ khóa, danh mục hoặc khoảng giá.</p>
         </div>
     }
     else
     {
-        <div class="row g-4">
+        <div class="product-grid-modern">
             @foreach (var item in Model.DataItems)
             {
                 var photo = Url.Content("~/images/no-image.png");
 
-                <div class="col-md-4">
-                    <div class="card product-card h-100">
-                        <img src="@photo" class="card-img-top" alt="@item.ProductName" />
-
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">@item.ProductName</h5>
-                            <p class="product-price">@item.Price.ToString("N0") đ</p>
-
-                            <div class="d-flex gap-2 mt-auto">
-                                <a asp-controller="Product"
-                                   asp-action="Detail"
-                                   asp-route-id="@item.ProductID"
-                                   class="btn btn-outline-primary btn-sm">
-                                    Chi tiết
-                                </a>
-
-                                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0 flex-fill">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@item.ProductID" />
-                                    <input type="hidden" name="quantity" value="1" />
-                                    <button type="submit" class="btn btn-primary btn-sm w-100">
-                                        Thêm vào giỏ
-                                    </button>
-                                </form>
-                            </div>
+                <article class="product-card-modern">
+                    <a asp-controller="Product"
+                       asp-action="Detail"
+                       asp-route-id="@item.ProductID"
+                       class="text-decoration-none text-dark">
+                        <div class="thumb">
+                            <img src="@photo" alt="@item.ProductName" />
                         </div>
+                        <div class="body">
+                            <h4 class="name">@item.ProductName</h4>
+                            <div class="price">@item.Price.ToString("N0") ₫</div>
+                        </div>
+                    </a>
+
+                    <div class="px-3 pb-3">
+                        <button type="button"
+                                class="btn btn-primary w-100 btn-add-cart"
+                                data-id="@item.ProductID">
+                            <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ
+                        </button>
                     </div>
-                </div>
+                </article>
             }
         </div>
 
@@ -85,3 +84,129 @@
         </nav>
     }
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        bindAddToCartButtons();
+    });
+
+    function bindAddToCartButtons() {
+        document.querySelectorAll(".btn-add-cart").forEach(btn => {
+            if (btn.dataset.bound === "1") return;
+            btn.dataset.bound = "1";
+
+            btn.addEventListener("click", function () {
+                const productId = this.getAttribute("data-id");
+                addProductToCart(productId, 1, this);
+            });
+        });
+    }
+
+    function addProductToCart(productId, quantity = 1, button = null) {
+        if (button) {
+            button.disabled = true;
+            button.dataset.originalHtml = button.innerHTML;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang thêm...';
+        }
+
+        fetch("/Cart/Add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+            },
+            body: `id=${encodeURIComponent(productId)}&quantity=${encodeURIComponent(quantity)}`
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Request failed");
+            return res.json();
+        })
+        .then(data => {
+            if (data.success) {
+                updateCartBadge(data.cartCount);
+                showBeautifulToast({
+                    type: "success",
+                    title: "Đã thêm vào giỏ hàng",
+                    message: data.message || "Sản phẩm đã được thêm thành công."
+                });
+            } else {
+                showBeautifulToast({
+                    type: "error",
+                    title: "Không thể thêm sản phẩm",
+                    message: data.message || "Vui lòng thử lại."
+                });
+            }
+        })
+        .catch(() => {
+            showBeautifulToast({
+                type: "error",
+                title: "Có lỗi xảy ra",
+                message: "Không thể kết nối tới hệ thống."
+            });
+        })
+        .finally(() => {
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ';
+            }
+        });
+    }
+
+    function updateCartBadge(count) {
+        const badge = document.getElementById("cart-badge");
+        if (!badge) return;
+
+        badge.innerText = count;
+        badge.style.display = count > 0 ? "inline-flex" : "none";
+
+        badge.classList.remove("cart-badge-pop");
+        void badge.offsetWidth;
+        badge.classList.add("cart-badge-pop");
+    }
+
+    function showBeautifulToast({ type = "success", title = "", message = "" }) {
+        let container = document.getElementById("toastContainer");
+
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "toastContainer";
+            container.className = "toast-container-custom";
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement("div");
+        toast.className = `beautiful-toast ${type}`;
+
+        const icon = type === "success"
+            ? "bi-check-circle-fill"
+            : "bi-exclamation-triangle-fill";
+
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="bi ${icon}"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" type="button">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="toast-progress"></div>
+        `;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.classList.add("show");
+        });
+
+        const removeToast = () => {
+            toast.classList.remove("show");
+            toast.classList.add("hide");
+            setTimeout(() => toast.remove(), 350);
+        };
+
+        toast.querySelector(".toast-close").addEventListener("click", removeToast);
+        setTimeout(removeToast, 3200);
+    }
+</script>

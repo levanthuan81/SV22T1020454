@@ -5,70 +5,79 @@
     int pageCount = Model.PageSize > 0 ? (int)Math.Ceiling((double)Model.RowCount / Model.PageSize) : 1;
 }
 
-<div class="content-box">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Đơn hàng của tôi</h3>
-        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
-            Quay lại
-        </a>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="section-title mb-1">Đơn hàng của tôi</h1>
+        <p class="section-subtitle">Danh sách các đơn hàng bạn đang theo dõi</p>
     </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+        Quay lại
+    </a>
+</div>
 
+<div class="content-box">
     @if (Model.DataItems == null || !Model.DataItems.Any())
     {
-        <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+        <div class="empty-box">
+            <i class="bi bi-box"></i>
+            <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
+            <p class="text-muted mb-0">Hãy mua sắm và quay lại đây để theo dõi đơn hàng.</p>
+        </div>
     }
     else
     {
-        <table class="table table-bordered align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Mã đơn</th>
-                    <th>Ngày đặt</th>
-                    <th>Trạng thái</th>
-                    <th>Địa chỉ giao</th>
-                    <th width="120" class="text-center"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model.DataItems)
-                {
+        <div class="order-table-wrap table-responsive">
+            <table class="table mb-0">
+                <thead>
                     <tr>
-                        <td>#@item.OrderID</td>
-                        <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>
-                            @switch (item.Status)
-                            {
-                                case OrderStatusEnum.New:
-                                    <span class="badge bg-secondary">@item.Status.GetDescription()</span>
-                                    break;
-                                case OrderStatusEnum.Accepted:
-                                    <span class="badge bg-primary">@item.Status.GetDescription()</span>
-                                    break;
-                                case OrderStatusEnum.Shipping:
-                                    <span class="badge bg-warning text-dark">@item.Status.GetDescription()</span>
-                                    break;
-                                case OrderStatusEnum.Completed:
-                                    <span class="badge bg-success">@item.Status.GetDescription()</span>
-                                    break;
-                                case OrderStatusEnum.Cancelled:
-                                case OrderStatusEnum.Rejected:
-                                    <span class="badge bg-danger">@item.Status.GetDescription()</span>
-                                    break;
-                                default:
-                                    <span class="badge bg-light text-dark">@item.Status.GetDescription()</span>
-                                    break;
-                            }
-                        </td>
-                        <td>@(string.IsNullOrWhiteSpace(item.DeliveryAddress) ? "Chưa cập nhật" : item.DeliveryAddress)</td>
-                        <td class="text-center">
-                            <a asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderID" class="btn btn-sm btn-primary">
-                                Chi tiết
-                            </a>
-                        </td>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th>Địa chỉ giao</th>
+                        <th width="120" class="text-center"></th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            <td class="fw-bold">#@item.OrderID</td>
+                            <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @switch (item.Status)
+                                {
+                                    case OrderStatusEnum.New:
+                                        <span class="status-badge status-badge-new">@item.Status.GetDescription()</span>
+                                        break;
+                                    case OrderStatusEnum.Accepted:
+                                        <span class="status-badge status-badge-accepted">@item.Status.GetDescription()</span>
+                                        break;
+                                    case OrderStatusEnum.Shipping:
+                                        <span class="status-badge status-badge-shipping">@item.Status.GetDescription()</span>
+                                        break;
+                                    case OrderStatusEnum.Completed:
+                                        <span class="status-badge status-badge-completed">@item.Status.GetDescription()</span>
+                                        break;
+                                    case OrderStatusEnum.Cancelled:
+                                    case OrderStatusEnum.Rejected:
+                                        <span class="status-badge status-badge-cancelled">@item.Status.GetDescription()</span>
+                                        break;
+                                    default:
+                                        <span class="status-badge status-badge-new">@item.Status.GetDescription()</span>
+                                        break;
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.DeliveryAddress) ? "Chưa cập nhật" : item.DeliveryAddress)</td>
+                            <td class="text-center">
+                                <a asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderID" class="btn btn-primary btn-sm">
+                                    Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
         @if (pageCount > 1)
         {

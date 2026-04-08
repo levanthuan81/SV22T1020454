@@ -23,6 +23,7 @@ namespace SV22T1020454.BusinessLayers
             productDB = new ProductRepository(Configuration.ConnectionString);
         }
 
+
         #region Category
 
         /// <summary>
@@ -121,7 +122,15 @@ namespace SV22T1020454.BusinessLayers
         #endregion
 
         #region Product
+        public static async Task<PagedResult<Product>> ListSellingProductsAsync(ProductSearchInput input)
+        {
+            return await productDB.ListSellingAsync(input);
+        }
 
+        public static async Task<Product?> GetSellingProductAsync(int productID)
+        {
+            return await productDB.GetSellingAsync(productID);
+        }
         /// <summary>
         /// Tìm kiếm và lấy danh sách mặt hàng dưới dạng phân trang.
         /// </summary>

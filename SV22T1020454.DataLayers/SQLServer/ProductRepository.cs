@@ -14,7 +14,80 @@ namespace SV22T1020454.DataLayers.SQLServer
         {
             _connectionString = connectionString;
         }
+        public async Task<PagedResult<Product>> ListSellingAsync(ProductSearchInput input)
+        {
+            using var connection = new SqlConnection(_connectionString);
 
+            string searchValue = input.SearchValue ?? "";
+
+            string countSql = @"SELECT COUNT(*)
+                        FROM Products
+                        WHERE IsSelling = 1
+                          AND ((@searchValue = N'') OR (ProductName LIKE N'%' + @searchValue + '%'))
+                          AND ((@CategoryID = 0) OR (CategoryID = @CategoryID))
+                          AND ((@SupplierID = 0) OR (SupplierID = @SupplierID))
+                          AND ((@MinPrice = 0) OR (Price >= @MinPrice))
+                          AND ((@MaxPrice = 0) OR (Price <= @MaxPrice))";
+
+            int totalRows = await connection.ExecuteScalarAsync<int>(countSql, new
+            {
+                searchValue,
+                input.CategoryID,
+                input.SupplierID,
+                input.MinPrice,
+                input.MaxPrice
+            });
+
+            string listSql = @"SELECT *
+                       FROM Products
+                       WHERE IsSelling = 1
+                         AND ((@searchValue = N'') OR (ProductName LIKE N'%' + @searchValue + '%'))
+                         AND ((@CategoryID = 0) OR (CategoryID = @CategoryID))
+                         AND ((@SupplierID = 0) OR (SupplierID = @SupplierID))
+                         AND ((@MinPrice = 0) OR (Price >= @MinPrice))
+                         AND ((@MaxPrice = 0) OR (Price <= @MaxPrice))
+                       ORDER BY ProductName";
+
+            if (input.PageSize > 0)
+            {
+                listSql += @" OFFSET (@page - 1) * @pageSize ROWS
+                      FETCH NEXT @pageSize ROWS ONLY";
+            }
+
+            var data = await connection.QueryAsync<Product>(listSql, new
+            {
+                page = input.Page,
+                pageSize = input.PageSize,
+                searchValue,
+                input.CategoryID,
+                input.SupplierID,
+                input.MinPrice,
+                input.MaxPrice
+            });
+
+            return new PagedResult<Product>
+            {
+                Page = input.Page,
+                PageSize = input.PageSize,
+                RowCount = totalRows,
+                DataItems = data.ToList()
+            };
+        }
+
+        public async Task<Product?> GetSellingAsync(int productID)
+        {
+            using var connection = new SqlConnection(_connectionString);
+
+            string sql = @"SELECT *
+                   FROM Products
+                   WHERE ProductID = @ProductID
+                     AND IsSelling = 1";
+
+            return await connection.QueryFirstOrDefaultAsync<Product>(sql, new
+            {
+                ProductID = productID
+            });
+        }
         public async Task<PagedResult<Product>> ListAsync(ProductSearchInput input)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -154,8 +227,11 @@ namespace SV22T1020454.DataLayers.SQLServer
             using var connection = new SqlConnection(_connectionString);
 
             string sql = @"SELECT CASE
-                           WHEN EXISTS(SELECT 1 FROM OrderDetails WHERE ProductID = @ProductID)
-                           THEN 1 ELSE 0 END";
+                   WHEN EXISTS(SELECT 1 FROM OrderDetails WHERE ProductID = @ProductID) THEN 1
+                   WHEN EXISTS(SELECT 1 FROM ProductAttributes WHERE ProductID = @ProductID) THEN 1
+                   WHEN EXISTS(SELECT 1 FROM ProductPhotos WHERE ProductID = @ProductID) THEN 1
+                   ELSE 0
+                   END";
 
             return await connection.ExecuteScalarAsync<bool>(sql, new
             {
@@ -325,5 +401,8 @@ namespace SV22T1020454.DataLayers.SQLServer
                 PhotoID = photoID
             }) > 0;
         }
+
+
+
     }
 }

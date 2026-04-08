@@ -88,7 +88,7 @@ namespace SV22T1020454.Shop.Controllers
                 input.MaxPrice = temp;
             }
 
-            var data = await CatalogDataService.ListProductsAsync(input);
+            var data = await CatalogDataService.ListSellingProductsAsync(input);
 
             ApplicationContext.SetSessionData(PRODUCT_SEARCH_CONDITION, input);
 
@@ -119,7 +119,7 @@ namespace SV22T1020454.Shop.Controllers
             if (id <= 0)
                 return RedirectToAction("Index");
 
-            var product = await CatalogDataService.GetProductAsync(id);
+            var product = await CatalogDataService.GetSellingProductAsync(id);
             if (product == null)
                 return RedirectToAction("Index");
 

@@ -21,22 +21,34 @@ namespace SV22T1020454.Admin.Controllers
         public async Task<IActionResult> Login(string username, string password)
         {
             ViewBag.Username = username;
+            bool hasError = false;
 
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(username))
             {
-                ModelState.AddModelError("Error", "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu");
+                ModelState.AddModelError(nameof(username), "Vui lòng nhập email");
+                hasError = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                ModelState.AddModelError(nameof(password), "Vui lòng nhập mật khẩu");
+                hasError = true;
+            }
+
+            if (hasError)
+            {
+                ViewBag.ErrorMessage = "Đăng nhập thất bại";
                 return View();
             }
 
-            
             var userAccount = await AccountDataService.AuthorizeAsync(username, password);
-
             if (userAccount == null)
             {
-                ModelState.AddModelError("Error", "Tên đăng nhập hoặc mật khẩu không đúng");
+                ModelState.AddModelError(nameof(password), "Email hoặc mật khẩu không đúng");
+                ViewBag.ErrorMessage = "Đăng nhập thất bại";
                 return View();
             }
-            //==========NEW=========
+
             var userData = new WebUserData()
             {
                 UserId = userAccount.UserId,
@@ -51,7 +63,7 @@ namespace SV22T1020454.Admin.Controllers
                                                .Where(r => !string.IsNullOrWhiteSpace(r))
                                                .ToList()
             };
-            //=========================
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 userData.CreatePrincipal()
@@ -76,48 +88,64 @@ namespace SV22T1020454.Admin.Controllers
         [HttpPost]
         public async Task<IActionResult> ChangePassword(string oldPassword, string newPassword, string confirmPassword)
         {
+            bool hasError = false;
+
             if (string.IsNullOrWhiteSpace(oldPassword))
+            {
                 ModelState.AddModelError(nameof(oldPassword), "Vui lòng nhập mật khẩu cũ");
+                hasError = true;
+            }
 
             if (string.IsNullOrWhiteSpace(newPassword))
+            {
                 ModelState.AddModelError(nameof(newPassword), "Vui lòng nhập mật khẩu mới");
+                hasError = true;
+            }
 
             if (string.IsNullOrWhiteSpace(confirmPassword))
+            {
                 ModelState.AddModelError(nameof(confirmPassword), "Vui lòng nhập lại mật khẩu mới");
+                hasError = true;
+            }
 
             if (!string.IsNullOrWhiteSpace(newPassword) &&
                 !string.IsNullOrWhiteSpace(confirmPassword) &&
                 newPassword != confirmPassword)
             {
                 ModelState.AddModelError(nameof(confirmPassword), "Mật khẩu xác nhận không đúng");
+                hasError = true;
             }
 
-            if (!ModelState.IsValid)
-                return View();
-
-            string userName = User.FindFirst("Email")?.Value ?? "";
-            if (string.IsNullOrWhiteSpace(userName))
+            if (hasError)
             {
-                ModelState.AddModelError(string.Empty, "Không xác định được tài khoản đăng nhập");
+                ViewBag.ErrorMessage = "Đổi mật khẩu thất bại";
                 return View();
             }
 
-            var userAccount = await AccountDataService.AuthorizeAsync(userName, oldPassword);
+            string email = User.FindFirst("Email")?.Value ?? "";
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ViewBag.ErrorMessage = "Đổi mật khẩu thất bại";
+                return View();
+            }
+
+            var userAccount = await AccountDataService.AuthorizeAsync(email, oldPassword);
             if (userAccount == null)
             {
                 ModelState.AddModelError(nameof(oldPassword), "Mật khẩu cũ không đúng");
+                ViewBag.ErrorMessage = "Đổi mật khẩu thất bại";
                 return View();
             }
 
-            bool result = await AccountDataService.ChangePasswordAsync(userName, newPassword);
+            bool result = await AccountDataService.ChangePasswordAsync(email, newPassword);
             if (!result)
             {
-                ModelState.AddModelError(string.Empty, "Đổi mật khẩu thất bại");
+                ViewBag.ErrorMessage = "Đổi mật khẩu thất bại";
                 return View();
             }
 
-            ViewBag.Success = "Đổi mật khẩu thành công";
-            return View();
+            TempData["SuccessMessage"] = "Đổi mật khẩu thành công";
+            return RedirectToAction("ChangePassword");
         }
 
         [AllowAnonymous]

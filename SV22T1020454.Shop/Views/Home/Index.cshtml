@@ -6,139 +6,1444 @@
     var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
 }
 
-<section class="hero mb-5">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <span class="badge rounded-pill bg-light text-primary px-3 py-2 mb-3">MY SHOP</span>
-            <h1 class="fw-bold mb-3">Mua sắm dễ dàng, giao diện hiện đại, sản phẩm rõ ràng</h1>
-            <p class="lead mb-4">
-                Khám phá nhiều sản phẩm đẹp mắt,phù hợp với phong cách của bạn.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Product" asp-action="Index" class="btn btn-light btn-lg px-4">
-                    Xem sản phẩm
-                </a>
-                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-4">
-                    Đăng ký ngay
-                </a>
+<section class="home-hero mb-5">
+    <div class="hero-gradient-layer"></div>
+    <div class="hero-pattern-layer"></div>
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+
+    <div class="container position-relative hero-container-main">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="hero-chip">
+                    <i class="bi bi-stars me-2"></i>
+                    Ưu đãi mới mỗi ngày
+                </div>
+
+                <h1 class="hero-title-main">
+                    Mua sắm <span>đẹp mắt</span><br />
+                    Trải nghiệm <span>đẳng cấp</span>
+                </h1>
+
+                <p class="hero-desc-main">
+                    Khám phá hàng trăm sản phẩm chất lượng với giao diện hiện đại,
+                    đặt hàng nhanh chóng và theo dõi đơn hàng dễ dàng trên một nền tảng mua sắm trực quan.
+                </p>
+
+                <div class="hero-btn-group">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-hero-primary">
+                        <i class="bi bi-bag-check me-2"></i>
+                        Khám phá sản phẩm
+                    </a>
+
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-hero-outline">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Tạo tài khoản
+                    </a>
+                </div>
+
+                <div class="hero-metrics">
+                    <div class="hero-metric">
+                        <h4>500+</h4>
+                        <p>Sản phẩm nổi bật</p>
+                    </div>
+                    <div class="hero-metric">
+                        <h4>10K+</h4>
+                        <p>Khách hàng tin dùng</p>
+                    </div>
+                    <div class="hero-metric">
+                        <h4>24/7</h4>
+                        <p>Hỗ trợ tận tâm</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-banner-visual">
+                    <div class="hero-visual-orb orb-one"></div>
+                    <div class="hero-visual-orb orb-two"></div>
+                    <div class="hero-visual-orb orb-three"></div>
+
+                    <div class="hero-banner-card main-banner-card">
+                        <div class="main-banner-shine"></div>
+
+                        <div class="banner-card-top">
+                            <span class="banner-sale-badge">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Ưu đãi lớn
+                            </span>
+                            <span class="banner-chip">Thành viên mới</span>
+                        </div>
+
+                        <h3>Giảm đến 50% cho đơn hàng đầu tiên</h3>
+                        <p>
+                            Đăng ký tài khoản để nhận thêm nhiều ưu đãi hấp dẫn,
+                            mua sắm nhanh hơn và theo dõi đơn hàng thuận tiện hơn mỗi ngày.
+                        </p>
+
+                        <div class="banner-feature-list">
+                            <div class="banner-feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Giao hàng nhanh toàn quốc</span>
+                            </div>
+                            <div class="banner-feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Đổi trả đơn giản, hỗ trợ tận tâm</span>
+                            </div>
+                            <div class="banner-feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Theo dõi đơn hàng trực quan</span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Account" asp-action="Register" class="banner-register-link">
+                            Đăng ký ngay <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+
+                    <div class="floating-badge-card badge-top">
+                        <div class="floating-badge-icon bg-delivery">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <div>
+                            <strong>Giao hàng nhanh</strong>
+                            <small>Toàn quốc, an toàn</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-badge-card badge-bottom">
+                        <div class="floating-badge-icon bg-support">
+                            <i class="bi bi-headset"></i>
+                        </div>
+                        <div>
+                            <strong>Hỗ trợ 24/7</strong>
+                            <small>Tư vấn nhanh chóng</small>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-lg-5">
-            <div class="content-box text-dark h-100">
-                <h5 class="fw-bold mb-3">Điểm nổi bật của website</h5>
-                <ul class="mb-0 ps-3">
-                    <li>Thỏa sức lựa chọn sản phẩm phù hợp với nhu cầu của bạn</li>
-                    <li>Mua sắm nhanh chóng với thao tác đơn giản, tiện lợi</li>
-                    <li>Hình ảnh trực quan giúp bạn dễ dàng đưa ra lựa chọn</li>
-                    <li>Đăng ký tài khoản nhanh để theo dõi đơn hàng thuận tiện</li>
-                </ul>
+
+        <div class="hero-bottom-wave"></div>
+    </div>
+</section>
+
+<section class="home-policy-section mb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="policy-card-new">
+                    <div class="policy-icon">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h5>Đặt hàng siêu nhanh</h5>
+                    <p>Thao tác đơn giản, giao diện trực quan, giúp khách hàng mua sắm dễ dàng.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="policy-card-new">
+                    <div class="policy-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>Chất lượng đảm bảo</h5>
+                    <p>Sản phẩm rõ ràng, thông tin minh bạch, hỗ trợ tận tâm trong suốt quá trình mua hàng.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="policy-card-new">
+                    <div class="policy-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <h5>Theo dõi đơn hàng</h5>
+                    <p>Dễ dàng xem trạng thái xử lý và tiến trình giao hàng ngay trên tài khoản của bạn.</p>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<div class="row g-4 mb-5">
-    <div class="col-md-4">
-        <div class="content-box text-center h-100">
-            <div class="mb-3 fs-1 text-primary">
-                <i class="bi bi-grid"></i>
-            </div>
-            <h4 class="fw-bold">Nhiều sản phẩm</h4>
-            <p class="text-muted mb-0">Đa dạng mặt hàng thuộc nhiều danh mục khác nhau.</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="content-box text-center h-100">
-            <div class="mb-3 fs-1 text-primary">
-                <i class="bi bi-cart-check"></i>
-            </div>
-            <h4 class="fw-bold">Đặt hàng dễ dàng</h4>
-            <p class="text-muted mb-0">Thao tác đơn giản, giao diện thân thiện với khách hàng.</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="content-box text-center h-100">
-            <div class="mb-3 fs-1 text-primary">
-                <i class="bi bi-clock-history"></i>
-            </div>
-            <h4 class="fw-bold">Theo dõi đơn hàng</h4>
-            <p class="text-muted mb-0">Dễ dàng xem trạng thái xử lý đơn và lịch sử mua hàng.</p>
-        </div>
-    </div>
-</div>
-
 @if (categories.Any())
 {
-    <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="fw-bold mb-0">Loại hàng nổi bật</h3>
-            <a asp-controller="Product" asp-action="Index" class="text-decoration-none">Xem tất cả</a>
-        </div>
-
-        <div class="row g-3">
-            @foreach (var item in categories)
-            {
-                <div class="col-6 col-md-4 col-lg-2">
-                    <a asp-controller="Product" asp-action="Index"
-                       asp-route-categoryId="@item.CategoryID"
-                       class="text-decoration-none">
-                        <div class="content-box text-center h-100 fw-semibold">
-                            @item.CategoryName
-                        </div>
-                    </a>
+    <section class="home-category-section mb-5">
+        <div class="container">
+            <div class="section-head-modern">
+                <div>
+                    <span class="section-mini-title">Danh mục nổi bật</span>
+                    <h2>Khám phá theo <span>danh mục</span></h2>
+                    <p class="section-desc">
+                        Lựa chọn nhanh nhóm sản phẩm phù hợp với nhu cầu của bạn.
+                    </p>
                 </div>
-            }
+
+                <a asp-controller="Product" asp-action="Index" class="section-link">
+                    Xem tất cả <i class="bi bi-arrow-right-short"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var item in categories.Take(6))
+                {
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a asp-controller="Product"
+                           asp-action="Index"
+                           asp-route-categoryId="@item.CategoryID"
+                           class="category-modern-link">
+                            <div class="category-modern-card">
+                                <div class="category-modern-icon">
+                                    <i class="bi @GetCategoryIcon(item.CategoryID)"></i>
+                                </div>
+                                <h6>@item.CategoryName</h6>
+                                <span>Khám phá ngay</span>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
         </div>
     </section>
 }
 
-<section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold mb-0">Sản phẩm nổi bật</h3>
-        <a asp-controller="Product" asp-action="Index" class="text-decoration-none">Xem toàn bộ</a>
-    </div>
+<section class="home-product-section mb-5">
+    <div class="container">
+        <div class="section-head-modern">
+            <div>
+                <span class="section-mini-title">Sản phẩm nổi bật</span>
+                <h2>Xu hướng <span>mua sắm</span> tuần này</h2>
+                <p class="section-desc">
+                    Những lựa chọn được nhiều khách hàng quan tâm và yêu thích.
+                </p>
+            </div>
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">
-            Hiện chưa có sản phẩm để hiển thị.
+            <a asp-controller="Product" asp-action="Index" class="section-link">
+                Xem toàn bộ <i class="bi bi-arrow-right-short"></i>
+            </a>
         </div>
-    }
-    else
-    {
-        <div class="row g-4">
-            @foreach (var item in Model.Take(6))
-            {
-                var photo = Url.Content("~/images/no-image.png");
-                <div class="col-md-6 col-xl-4">
-                    <div class="card product-card h-100 border-0">
-                        <img src="@photo" class="card-img-top" alt="@item.ProductName" />
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">@item.ProductName</h5>
 
-                            <p class="product-price">@item.Price.ToString("N0") đ</p>
+        @if (!Model.Any())
+        {
+            <div class="empty-state-premium">
+                <div class="empty-icon">
+                    <i class="bi bi-box"></i>
+                </div>
+                <h5>Hiện chưa có sản phẩm để hiển thị</h5>
+                <p>Danh sách sản phẩm sẽ được cập nhật sớm hơn.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.Take(6))
+                {
+                    var photo = Url.Content("~/images/no-image.png");
 
-                            <div class="d-grid gap-2 mt-auto">
-                                <a asp-controller="Product"
-                                   asp-action="Detail"
-                                   asp-route-id="@item.ProductID"
-                                   class="btn btn-outline-primary">
-                                    Chi tiết
-                                </a>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="product-card-showcase">
+                            <div class="product-card-image-wrap">
+                                <span class="product-badge-top">@(item.Price > 500000 ? "HOT" : "NEW")</span>
 
-                                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@item.ProductID" />
-                                    <input type="hidden" name="quantity" value="1" />
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        Thêm vào giỏ
+                                <img src="@photo" alt="@item.ProductName" class="product-showcase-image" />
+
+                                <div class="product-overlay-actions">
+                                    <a asp-controller="Product"
+                                       asp-action="Detail"
+                                       asp-route-id="@item.ProductID"
+                                       class="overlay-btn"
+                                       title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="product-card-content">
+                                <h6 class="product-showcase-title">@item.ProductName</h6>
+
+                                <div class="product-rating-line">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                    <span>4.5 đánh giá</span>
+                                </div>
+
+                                <div class="product-price-line">
+                                    <span class="price-current">@item.Price.ToString("N0") đ</span>
+                                    <span class="price-old">@((item.Price * 1.15m).ToString("N0")) đ</span>
+                                </div>
+
+                                <div class="product-meta-row">
+                                    <span><i class="bi bi-box2-heart me-1"></i>Chất lượng tốt</span>
+                                    <span><i class="bi bi-truck me-1"></i>Giao nhanh</span>
+                                </div>
+
+                                <div class="product-card-actions">
+                                    <a asp-controller="Product"
+                                       asp-action="Detail"
+                                       asp-route-id="@item.ProductID"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Chi tiết
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-add-main w-100 btn-add-cart"
+                                            data-id="@item.ProductID">
+                                        <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ
                                     </button>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
                 }
-        </div>
-    }
+            </div>
+        }
+    </div>
 </section>
+
+<section class="home-highlight-banner mb-5">
+    <div class="container">
+        <div class="highlight-banner-box">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="section-mini-title dark">Mua sắm thông minh</span>
+                    <h3>Truy cập ngay kho sản phẩm chất lượng và nhận ưu đãi hấp dẫn hôm nay</h3>
+                    <p>
+                        Đăng ký tài khoản để quản lý đơn hàng, theo dõi trạng thái giao hàng
+                        và nhận những chương trình khuyến mãi mới nhất từ cửa hàng.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-banner-light">
+                        <i class="bi bi-person-plus me-2"></i>Đăng ký miễn phí
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-review-section mb-5">
+    <div class="container">
+        <div class="section-head-modern center">
+            <div>
+                <span class="section-mini-title">Khách hàng nói gì</span>
+                <h2>Trải nghiệm <span>đáng tin cậy</span></h2>
+                <p class="section-desc text-center">
+                    Những phản hồi tích cực giúp khách hàng mới yên tâm hơn khi mua sắm.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="review-card-modern">
+                    <div class="review-quote">
+                        <i class="bi bi-quote"></i>
+                    </div>
+                    <div class="review-stars mb-3">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p>“Giao diện đẹp, dễ dùng, sản phẩm hiển thị rõ ràng và đặt hàng rất nhanh.”</p>
+                    <div class="review-user">
+                        <div class="review-avatar">NH</div>
+                        <div>
+                            <h6>Nguyễn Hương</h6>
+                            <span>Khách hàng thân thiết</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card-modern">
+                    <div class="review-quote">
+                        <i class="bi bi-quote"></i>
+                    </div>
+                    <div class="review-stars mb-3">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p>“Mình thích nhất phần theo dõi đơn hàng, nhìn chuyên nghiệp và tiện hơn hẳn.”</p>
+                    <div class="review-user">
+                        <div class="review-avatar">TN</div>
+                        <div>
+                            <h6>Trần Nam</h6>
+                            <span>Người mua mới</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card-modern">
+                    <div class="review-quote">
+                        <i class="bi bi-quote"></i>
+                    </div>
+                    <div class="review-stars mb-3">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p>“Trang chủ nhìn nổi bật, hiện đại, đúng chất shop online chuyên nghiệp.”</p>
+                    <div class="review-user">
+                        <div class="review-avatar">LM</div>
+                        <div>
+                            <h6>Lê Mai</h6>
+                            <span>Khách hàng VIP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".btn-add-cart").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const productId = this.getAttribute("data-id");
+                    const button = this;
+
+                    button.disabled = true;
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang thêm...';
+
+                    fetch("/Cart/Add", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                        },
+                        body: `id=${encodeURIComponent(productId)}&quantity=1`
+                    })
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            updateCartBadge(data.cartCount);
+                            showBeautifulToast({
+                                type: "success",
+                                title: "Đã thêm vào giỏ hàng",
+                                message: data.message || "Sản phẩm đã được cập nhật trong giỏ hàng."
+                            });
+                        } else {
+                            showBeautifulToast({
+                                type: "error",
+                                title: "Thêm thất bại",
+                                message: data.message || "Có lỗi xảy ra."
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        showBeautifulToast({
+                            type: "error",
+                            title: "Có lỗi xảy ra",
+                            message: "Vui lòng thử lại sau."
+                        });
+                    })
+                    .finally(() => {
+                        button.disabled = false;
+                        button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ';
+                    });
+                });
+            });
+        });
+
+        function updateCartBadge(count) {
+            const badge = document.getElementById("cart-badge");
+            if (!badge) return;
+
+            badge.innerText = count;
+            badge.style.display = count > 0 ? "inline-flex" : "none";
+
+            badge.classList.remove("cart-badge-pop");
+            void badge.offsetWidth;
+            badge.classList.add("cart-badge-pop");
+        }
+
+        function showBeautifulToast({ type = "success", title = "", message = "" }) {
+            let container = document.getElementById("toastContainer");
+
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "toastContainer";
+                container.className = "toast-container-custom";
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement("div");
+            toast.className = `beautiful-toast ${type}`;
+
+            const icon = type === "success"
+                ? "bi-check-circle-fill"
+                : "bi-exclamation-triangle-fill";
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="bi ${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" type="button">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <div class="toast-progress"></div>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add("show");
+            });
+
+            const removeToast = () => {
+                toast.classList.remove("show");
+                toast.classList.add("hide");
+                setTimeout(() => toast.remove(), 350);
+            };
+
+            toast.querySelector(".toast-close").addEventListener("click", removeToast);
+            setTimeout(removeToast, 3200);
+        }
+    </script>
+}
+
+<style>
+    .home-hero {
+        position: relative;
+        overflow: hidden;
+        margin-top: -1.5rem;
+        border-radius: 0 0 40px 40px;
+        isolation: isolate;
+    }
+
+    .hero-gradient-layer {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.18), transparent 24%), radial-gradient(circle at 80% 25%, rgba(255,255,255,.14), transparent 22%), linear-gradient(135deg, #4338ca 0%, #7c3aed 45%, #0ea5e9 100%);
+        z-index: -3;
+    }
+
+    .hero-pattern-layer {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+        background-size: 28px 28px;
+        opacity: .18;
+        z-index: -2;
+    }
+
+    .hero-glow {
+        position: absolute;
+        border-radius: 999px;
+        filter: blur(60px);
+        opacity: .25;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .hero-glow-1 {
+        width: 280px;
+        height: 280px;
+        background: rgba(255,255,255,.35);
+        top: 30px;
+        right: 12%;
+    }
+
+    .hero-glow-2 {
+        width: 220px;
+        height: 220px;
+        background: rgba(255,255,255,.18);
+        bottom: 20px;
+        left: 12%;
+    }
+
+    .hero-container-main {
+        padding-top: 88px;
+        padding-bottom: 100px;
+        position: relative;
+    }
+
+    .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(255,255,255,.14);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: .9rem;
+        font-weight: 700;
+        backdrop-filter: blur(10px);
+        margin-bottom: 22px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+
+    .hero-title-main {
+        font-size: 3.7rem;
+        line-height: 1.12;
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 18px;
+        letter-spacing: -.02em;
+    }
+
+        .hero-title-main span {
+            color: #fde68a;
+        }
+
+    .hero-desc-main {
+        max-width: 620px;
+        color: rgba(255,255,255,.92);
+        font-size: 1.08rem;
+        line-height: 1.85;
+        margin-bottom: 30px;
+    }
+
+    .hero-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 34px;
+    }
+
+    .btn-hero-primary {
+        background: #fff;
+        color: #4338ca;
+        border-radius: 999px;
+        padding: 13px 26px;
+        font-weight: 800;
+        border: none;
+        box-shadow: 0 14px 32px rgba(0,0,0,.12);
+        transition: .25s ease;
+    }
+
+        .btn-hero-primary:hover {
+            color: #312e81;
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(0,0,0,.16);
+        }
+
+    .btn-hero-outline {
+        border: 2px solid rgba(255,255,255,.72);
+        color: #fff;
+        border-radius: 999px;
+        padding: 11px 24px;
+        font-weight: 800;
+        background: transparent;
+        transition: .25s ease;
+    }
+
+        .btn-hero-outline:hover {
+            background: #fff;
+            color: #4338ca;
+            transform: translateY(-2px);
+        }
+
+    .hero-metrics {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .hero-metric {
+        min-width: 150px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.14);
+        backdrop-filter: blur(10px);
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+        .hero-metric h4 {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .hero-metric p {
+            margin: 0;
+            color: rgba(255,255,255,.86);
+            font-size: .92rem;
+        }
+
+    .hero-banner-visual {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 500px;
+    }
+
+    .hero-visual-orb {
+        position: absolute;
+        border-radius: 999px;
+        filter: blur(18px);
+        opacity: .55;
+        pointer-events: none;
+    }
+
+    .orb-one {
+        width: 220px;
+        height: 220px;
+        top: 20px;
+        right: 30px;
+        background: rgba(255,255,255,.18);
+    }
+
+    .orb-two {
+        width: 150px;
+        height: 150px;
+        bottom: 70px;
+        left: 20px;
+        background: rgba(255,255,255,.16);
+    }
+
+    .orb-three {
+        width: 100px;
+        height: 100px;
+        top: 180px;
+        left: 40px;
+        background: rgba(255,255,255,.14);
+    }
+
+    .main-banner-card {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        background: rgba(255,255,255,.95);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,.55);
+        border-radius: 34px;
+        padding: 28px 24px;
+        box-shadow: 0 35px 70px rgba(15,23,42,.20), 0 10px 24px rgba(79,70,229,.10);
+        transform: perspective(1200px) rotateY(-6deg) rotateX(2deg);
+        transform-style: preserve-3d;
+        transition: .35s ease;
+        overflow: hidden;
+    }
+
+        .main-banner-card:hover {
+            transform: perspective(1200px) rotateY(-4deg) rotateX(2deg) translateY(-6px);
+            box-shadow: 0 42px 80px rgba(15,23,42,.24), 0 16px 30px rgba(79,70,229,.14);
+        }
+
+    .main-banner-shine {
+        position: absolute;
+        top: -30%;
+        left: -10%;
+        width: 70%;
+        height: 180%;
+        background: linear-gradient(120deg, rgba(255,255,255,.45), transparent 60%);
+        transform: rotate(20deg);
+        pointer-events: none;
+    }
+
+    .banner-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .banner-sale-badge {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(79,70,229,.10);
+        color: #4f46e5;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .banner-chip {
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    .main-banner-card h3 {
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.3;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .main-banner-card p {
+        color: #64748b;
+        font-size: .93rem;
+        line-height: 1.75;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .banner-feature-list {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 18px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .banner-feature-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #334155;
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+        .banner-feature-item i {
+            color: #22c55e;
+        }
+
+    .banner-register-link {
+        color: #4f46e5;
+        font-weight: 800;
+        text-decoration: none;
+        position: relative;
+        z-index: 2;
+    }
+
+        .banner-register-link:hover {
+            color: #312e81;
+        }
+
+    .floating-badge-card {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(14px);
+        border-radius: 22px;
+        padding: 14px 16px;
+        box-shadow: 0 18px 40px rgba(15,23,42,.14);
+        min-width: 220px;
+    }
+
+        .floating-badge-card strong {
+            display: block;
+            color: #0f172a;
+            font-size: .95rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .floating-badge-card small {
+            color: #64748b;
+            font-size: .82rem;
+        }
+
+    .badge-top {
+        top: 40px;
+        right: -8px;
+        transform: rotate(6deg);
+    }
+
+    .badge-bottom {
+        bottom: 40px;
+        left: -8px;
+        transform: rotate(-6deg);
+    }
+
+    .floating-badge-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        box-shadow: 0 12px 24px rgba(79,70,229,.18);
+    }
+
+    .bg-delivery {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    .bg-support {
+        background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    }
+
+    .hero-bottom-wave {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -30px;
+        height: 60px;
+        background: radial-gradient(circle at 20% 0, rgba(255,255,255,.18), transparent 40%);
+        pointer-events: none;
+    }
+
+    .policy-card-new {
+        height: 100%;
+        background: rgba(255,255,255,.96);
+        border-radius: 26px;
+        padding: 28px 22px;
+        box-shadow: 0 18px 40px rgba(15,23,42,.06);
+        text-align: center;
+        transition: .25s ease;
+    }
+
+        .policy-card-new:hover,
+        .category-modern-card:hover,
+        .product-card-showcase:hover,
+        .review-card-modern:hover,
+        .highlight-banner-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 50px rgba(15,23,42,.10);
+        }
+
+    .policy-icon {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 18px;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+        color: #fff;
+        font-size: 1.7rem;
+        box-shadow: 0 14px 28px rgba(79,70,229,.18);
+    }
+
+    .policy-card-new h5 {
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 10px;
+    }
+
+    .policy-card-new p {
+        color: #64748b;
+        margin-bottom: 0;
+        line-height: 1.75;
+    }
+
+    .section-head-modern {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+        .section-head-modern.center {
+            justify-content: center;
+            text-align: center;
+        }
+
+    .section-mini-title {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(79,70,229,.10);
+        color: #4f46e5;
+        font-size: .8rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+        .section-mini-title.dark {
+            background: rgba(255,255,255,.18);
+            color: #fff;
+        }
+
+    .section-head-modern h2 {
+        font-weight: 900;
+        font-size: 2rem;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+        letter-spacing: -.01em;
+    }
+
+        .section-head-modern h2 span {
+            color: #4f46e5;
+        }
+
+    .section-desc {
+        color: #64748b;
+        margin: 0;
+        line-height: 1.75;
+    }
+
+    .section-link {
+        color: #4f46e5;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+        .section-link:hover {
+            color: #312e81;
+        }
+
+    .category-modern-link {
+        text-decoration: none;
+    }
+
+    .category-modern-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 24px 16px;
+        text-align: center;
+        box-shadow: 0 12px 28px rgba(15,23,42,.06);
+        transition: .25s ease;
+        height: 100%;
+    }
+
+    .category-modern-icon {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 16px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #eef2ff, #dbeafe);
+        color: #4f46e5;
+        font-size: 1.8rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+    }
+
+    .category-modern-card h6 {
+        color: #0f172a;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .category-modern-card span {
+        font-size: .84rem;
+        color: #64748b;
+    }
+
+    .product-card-showcase {
+        background: #fff;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 16px 38px rgba(15,23,42,.07);
+        transition: .25s ease;
+        height: 100%;
+        border: 1px solid rgba(226,232,240,.7);
+    }
+
+    .product-card-image-wrap {
+        position: relative;
+        height: 240px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    }
+
+    .product-showcase-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: .35s ease;
+    }
+
+    .product-card-showcase:hover .product-showcase-image {
+        transform: scale(1.08);
+    }
+
+    .product-badge-top {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 800;
+        box-shadow: 0 8px 18px rgba(239,68,68,.22);
+    }
+
+    .product-overlay-actions {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: .25s ease;
+    }
+
+    .product-card-showcase:hover .product-overlay-actions {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .overlay-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.96);
+        color: #0f172a;
+        text-decoration: none;
+        box-shadow: 0 10px 24px rgba(15,23,42,.12);
+    }
+
+        .overlay-btn:hover {
+            color: #4f46e5;
+        }
+
+    .product-card-content {
+        padding: 18px;
+    }
+
+    .product-showcase-title {
+        font-weight: 800;
+        color: #0f172a;
+        min-height: 46px;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+
+    .product-rating-line {
+        color: #f59e0b;
+        font-size: .84rem;
+        margin-bottom: 10px;
+    }
+
+        .product-rating-line span {
+            color: #64748b;
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+    .product-price-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .price-current {
+        font-size: 1.18rem;
+        font-weight: 900;
+        color: #dc2626;
+    }
+
+    .price-old {
+        color: #94a3b8;
+        text-decoration: line-through;
+        font-size: .88rem;
+    }
+
+    .product-meta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: .8rem;
+        color: #64748b;
+        margin-bottom: 14px;
+    }
+
+    .product-card-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .btn-add-main {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 800;
+        padding: 9px 14px;
+        box-shadow: 0 12px 22px rgba(79,70,229,.16);
+    }
+
+        .btn-add-main:hover {
+            color: #fff;
+            opacity: .96;
+        }
+
+    .empty-state-premium {
+        background: #fff;
+        border-radius: 28px;
+        padding: 46px 20px;
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(15,23,42,.06);
+    }
+
+    .empty-icon {
+        width: 86px;
+        height: 86px;
+        margin: 0 auto 18px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(79,70,229,.10);
+        color: #4f46e5;
+        font-size: 2rem;
+    }
+
+    .empty-state-premium h5 {
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .empty-state-premium p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .highlight-banner-box {
+        background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+        color: #fff;
+        border-radius: 32px;
+        padding: 34px 30px;
+        box-shadow: 0 24px 60px rgba(15,23,42,.14);
+        transition: .25s ease;
+    }
+
+        .highlight-banner-box h3 {
+            font-weight: 900;
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+
+        .highlight-banner-box p {
+            color: rgba(255,255,255,.86);
+            margin-bottom: 0;
+            line-height: 1.8;
+        }
+
+    .btn-banner-light {
+        background: #fff;
+        color: #312e81;
+        border-radius: 999px;
+        padding: 12px 24px;
+        font-weight: 800;
+        box-shadow: 0 14px 30px rgba(0,0,0,.12);
+    }
+
+        .btn-banner-light:hover {
+            color: #1e1b4b;
+            transform: translateY(-2px);
+        }
+
+    .review-card-modern {
+        position: relative;
+        background: #fff;
+        border-radius: 26px;
+        padding: 26px 22px;
+        box-shadow: 0 16px 36px rgba(15,23,42,.06);
+        height: 100%;
+        transition: .25s ease;
+        border: 1px solid rgba(226,232,240,.7);
+    }
+
+    .review-quote {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        color: #c7d2fe;
+        font-size: 2.2rem;
+    }
+
+    .review-stars {
+        color: #f59e0b;
+        font-size: .9rem;
+    }
+
+    .review-card-modern p {
+        color: #475569;
+        line-height: 1.85;
+        margin-bottom: 20px;
+        padding-right: 18px;
+        min-height: 108px;
+    }
+
+    .review-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .review-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+        color: #fff;
+        font-weight: 800;
+        box-shadow: 0 12px 24px rgba(79,70,229,.18);
+    }
+
+    .review-user h6 {
+        margin-bottom: 2px;
+        color: #0f172a;
+        font-weight: 800;
+    }
+
+    .review-user span {
+        color: #64748b;
+        font-size: .86rem;
+    }
+
+    @@media (max-width: 991.98px) {
+        .hero-banner-visual {
+            min-height: 500px;
+            margin-top: 10px;
+        }
+
+        .main-banner-card {
+            max-width: 380px;
+            transform: perspective(1200px) rotateY(-5deg) rotateX(2deg);
+        }
+
+        .badge-top {
+            right: 0;
+        }
+
+        .badge-bottom {
+            left: 0;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .home-hero {
+            border-radius: 0 0 28px 28px;
+        }
+
+        .hero-banner-visual {
+            min-height: auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        .hero-visual-orb,
+        .main-banner-shine {
+            display: none;
+        }
+
+        .main-banner-card,
+        .floating-badge-card {
+            position: static;
+            width: 100%;
+            max-width: 100%;
+            transform: none !important;
+        }
+
+            .main-banner-card:hover {
+                transform: none !important;
+            }
+
+        .floating-badge-card {
+            min-width: 100%;
+        }
+
+        .hero-container-main {
+            padding-top: 64px;
+            padding-bottom: 74px;
+        }
+
+        .hero-title-main {
+            font-size: 2.15rem;
+        }
+
+        .hero-desc-main {
+            font-size: 1rem;
+        }
+
+        .section-head-modern h2 {
+            font-size: 1.6rem;
+        }
+
+        .hero-metric {
+            min-width: calc(50% - 9px);
+        }
+
+        .product-card-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .highlight-banner-box {
+            padding: 26px 22px;
+        }
+
+        .review-card-modern p {
+            min-height: auto;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .hero-metric {
+            min-width: 100%;
+        }
+
+        .hero-btn-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-hero-primary,
+        .btn-hero-outline {
+            text-align: center;
+            justify-content: center;
+        }
+    }
+</style>
+
+@functions {
+    private string GetCategoryIcon(int categoryId)
+    {
+        var icons = new Dictionary<int, string>
+        {
+            { 1, "bi-phone" },
+            { 2, "bi-laptop" },
+            { 3, "bi-headphones" },
+            { 4, "bi-watch" },
+            { 5, "bi-camera" },
+            { 6, "bi-house-door" },
+            { 7, "bi-bag" },
+            { 8, "bi-tv" },
+            { 9, "bi-speaker" },
+            { 10, "bi-controller" }
+        };
+
+        return icons.ContainsKey(categoryId) ? icons[categoryId] : "bi-grid-1x2-fill";
+    }
+}

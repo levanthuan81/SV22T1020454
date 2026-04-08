@@ -5,44 +5,563 @@
     var photo = Url.Content("~/images/no-image.png");
 }
 
-<div class="product-detail-box">
-    <div class="row g-4">
-        <div class="col-md-5">
-            <img src="@photo" class="img-fluid rounded" alt="@Model.ProductName" />
-        </div>
+<div class="product-detail-page">
+    <div class="product-detail-box product-detail-shell">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-5">
+                <div class="product-detail-media">
+                    <div class="product-detail-image-badge">
+                        <i class="bi bi-stars me-1"></i>Chi tiết sản phẩm
+                    </div>
 
-        <div class="col-md-7">
-            <h2 class="fw-bold mb-3">@Model.ProductName</h2>
-            <p class="text-danger fs-4 fw-bold mb-3">@Model.Price.ToString("N0") đ</p>
+                    <img src="@photo" class="img-fluid product-detail-image" alt="@Model.ProductName" />
 
-            <p class="mb-3">
-                @(string.IsNullOrWhiteSpace(Model.ProductDescription)
-                                ? "Chưa có mô tả cho sản phẩm này."
-                                : Model.ProductDescription)
-            </p>
-
-            <div class="product-meta">
-                <p class="mb-0"><strong>Đơn vị tính:</strong> @Model.Unit</p>
+                    <div class="product-detail-image-note">
+                        <div class="detail-note-item">
+                            <i class="bi bi-truck"></i>
+                            <span>Giao hàng nhanh</span>
+                        </div>
+                        <div class="detail-note-item">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Mua sắm an toàn</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <form asp-controller="Cart" asp-action="Add" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.ProductID" />
+            <div class="col-lg-7">
+                <div class="product-detail-content">
+                    <div class="product-detail-top">
+                        <span class="detail-mini-badge">Chi tiết sản phẩm</span>
+                        <h1 class="product-detail-title">@Model.ProductName</h1>
+                        <div class="product-detail-price">@Model.Price.ToString("N0") đ</div>
+                    </div>
 
-                <div class="mb-3" style="max-width: 150px;">
-                    <label class="form-label">Số lượng</label>
-                    <input type="number" name="quantity" class="form-control" value="1" min="1" />
-                </div>
+                    <div class="product-detail-description">
+                        @(string.IsNullOrWhiteSpace(Model.ProductDescription)
+                                                ? "Chưa có mô tả cho sản phẩm này."
+                                                : Model.ProductDescription)
+                    </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        Thêm vào giỏ
-                    </button>
-                    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
-                        Quay lại
-                    </a>
+                    <div class="product-detail-meta">
+                        <div class="product-meta-item">
+                            <span class="meta-label">Đơn vị tính</span>
+                            <span class="meta-value">@Model.Unit</span>
+                        </div>
+
+                        <div class="product-meta-item">
+                            <span class="meta-label">Tình trạng</span>
+                            @if (Model.IsSelling)
+                            {
+                                <span class="meta-value product-status-badge status-selling">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Đang kinh doanh
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="meta-value product-status-badge status-stopped">
+                                    <i class="bi bi-x-circle-fill me-1"></i>Ngừng kinh doanh
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="product-detail-benefits">
+                        <div class="detail-benefit-card">
+                            <div class="benefit-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                            <div>
+                                <strong>Đặt hàng nhanh</strong>
+                                <p>Thao tác đơn giản, thêm giỏ hàng chỉ trong vài giây.</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-benefit-card">
+                            <div class="benefit-icon"><i class="bi bi-arrow-repeat"></i></div>
+                            <div>
+                                <strong>Hỗ trợ đổi trả</strong>
+                                <p>Trải nghiệm mua sắm thuận tiện và hỗ trợ tận tâm.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="product-purchase-box">
+                        @if (Model.IsSelling)
+                        {
+                            <input type="hidden" id="productId" value="@Model.ProductID" />
+
+                            <div class="product-qty-box">
+                                <label class="form-label">Số lượng</label>
+                                <input type="number"
+                                       id="quantity"
+                                       class="form-control product-qty-input"
+                                       value="1"
+                                       min="1" />
+                            </div>
+
+                            <div class="product-detail-actions">
+                                <button type="button"
+                                        class="btn btn-primary product-add-cart-btn"
+                                        id="btnAddToCart"
+                                        onclick="addToCart()">
+                                    <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ
+                                </button>
+
+                                <a asp-controller="Product"
+                                   asp-action="Index"
+                                   class="btn btn-outline-secondary product-back-btn">
+                                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="product-stop-box">
+                                <div class="product-stop-message">
+                                    <i class="bi bi-exclamation-circle me-2"></i>
+                                    Sản phẩm này hiện đang ngừng kinh doanh nên không thể thêm vào giỏ hàng.
+                                </div>
+
+                                <div class="product-detail-actions">
+                                    <a asp-controller="Product"
+                                       asp-action="Index"
+                                       class="btn btn-outline-secondary product-back-btn">
+                                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="product-detail-footer-note">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Sản phẩm được hiển thị với thông tin rõ ràng, giúp khách hàng dễ theo dõi và lựa chọn hơn.
+                    </div>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+    .product-detail-page {
+        margin-top: 8px;
+    }
+
+    .product-detail-shell {
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+    }
+
+    .product-detail-media {
+        position: relative;
+        background: linear-gradient(135deg, #eef2ff, #f8fbff);
+        border-radius: 28px;
+        padding: 20px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+
+    .product-detail-image-badge {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        font-size: .78rem;
+        font-weight: 800;
+        box-shadow: 0 12px 24px rgba(79,70,229,.20);
+    }
+
+    .product-detail-image {
+        width: 100%;
+        height: 460px;
+        object-fit: cover;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 18px 40px rgba(15,23,42,.10);
+    }
+
+    .product-detail-image-note {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .detail-note-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.88);
+        padding: 10px 14px;
+        border-radius: 999px;
+        color: #334155;
+        font-size: .86rem;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(15,23,42,.06);
+    }
+
+        .detail-note-item i {
+            color: #4f46e5;
+        }
+
+    .product-detail-content {
+        padding: 6px 2px 6px 8px;
+    }
+
+    .detail-mini-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(79,70,229,.10);
+        color: #4f46e5;
+        font-size: .8rem;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .product-detail-title {
+        font-size: 2rem;
+        line-height: 1.3;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 12px;
+    }
+
+    .product-detail-price {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #dc2626;
+        margin-bottom: 18px;
+        line-height: 1.2;
+    }
+
+    .product-detail-description {
+        color: #475569;
+        line-height: 1.85;
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    .product-detail-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .product-meta-item {
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 8px 20px rgba(15,23,42,.04);
+    }
+
+    .meta-label {
+        display: block;
+        font-size: .82rem;
+        color: #64748b;
+        margin-bottom: 6px;
+        font-weight: 700;
+    }
+
+    .meta-value {
+        display: block;
+        color: #0f172a;
+        font-weight: 800;
+    }
+
+    .product-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: .82rem;
+        font-weight: 800;
+        width: fit-content;
+    }
+
+    .status-selling {
+        background: rgba(34, 197, 94, .12);
+        color: #15803d;
+    }
+
+    .status-stopped {
+        background: rgba(239, 68, 68, .12);
+        color: #b91c1c;
+    }
+
+    .product-detail-benefits {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .detail-benefit-card {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: rgba(79,70,229,.05);
+        border: 1px solid rgba(79,70,229,.08);
+        border-radius: 18px;
+        padding: 16px;
+    }
+
+    .benefit-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+        color: #fff;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        box-shadow: 0 10px 22px rgba(79,70,229,.18);
+    }
+
+    .detail-benefit-card strong {
+        display: block;
+        color: #0f172a;
+        margin-bottom: 4px;
+        font-weight: 800;
+    }
+
+    .detail-benefit-card p {
+        margin: 0;
+        color: #64748b;
+        font-size: .92rem;
+        line-height: 1.7;
+    }
+
+    .product-purchase-box {
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 14px 30px rgba(15,23,42,.05);
+        margin-bottom: 18px;
+    }
+
+    .product-qty-box {
+        max-width: 160px;
+        margin-bottom: 16px;
+    }
+
+    .product-qty-input {
+        height: 48px;
+        border-radius: 14px;
+    }
+
+    .product-detail-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .product-add-cart-btn,
+    .product-back-btn {
+        min-height: 48px;
+        font-weight: 800;
+        border-radius: 14px;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .product-stop-message {
+        display: flex;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: rgba(239, 68, 68, .08);
+        color: #b91c1c;
+        font-weight: 700;
+        line-height: 1.6;
+    }
+
+    .product-detail-footer-note {
+        display: inline-flex;
+        align-items: center;
+        color: #64748b;
+        font-size: .92rem;
+        line-height: 1.6;
+        background: rgba(15,23,42,.03);
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+
+        .product-detail-footer-note i {
+            color: #4f46e5;
+        }
+
+    @@media (max-width: 991.98px) {
+        .product-detail-image {
+            height: 360px;
+        }
+
+        .product-detail-title {
+            font-size: 1.7rem;
+        }
+
+        .product-detail-price {
+            font-size: 1.7rem;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .product-detail-shell {
+            border-radius: 24px;
+        }
+
+        .product-detail-media {
+            padding: 16px;
+        }
+
+        .product-detail-image {
+            height: 280px;
+        }
+
+        .product-detail-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .product-detail-actions {
+            flex-direction: column;
+        }
+
+        .product-add-cart-btn,
+        .product-back-btn {
+            width: 100%;
+        }
+
+        .product-detail-title {
+            font-size: 1.45rem;
+        }
+
+        .product-detail-price {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<script>
+    function addToCart() {
+        const id = document.getElementById("productId").value;
+        const quantity = document.getElementById("quantity").value;
+        const button = document.getElementById("btnAddToCart");
+
+        if (button) {
+            button.disabled = true;
+            button.dataset.originalHtml = button.innerHTML;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang thêm...';
+        }
+
+        fetch("/Cart/Add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+            },
+            body: `id=${encodeURIComponent(id)}&quantity=${encodeURIComponent(quantity)}`
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Request failed");
+            return res.json();
+        })
+        .then(data => {
+            if (data.success) {
+                updateCartBadge(data.cartCount);
+                showBeautifulToast({
+                    type: "success",
+                    title: "Thêm vào giỏ thành công",
+                    message: data.message || "Sản phẩm đã được thêm vào giỏ hàng."
+                });
+            } else {
+                showBeautifulToast({
+                    type: "error",
+                    title: "Không thể thêm sản phẩm",
+                    message: data.message || "Vui lòng thử lại sau."
+                });
+            }
+        })
+        .catch(() => {
+            showBeautifulToast({
+                type: "error",
+                title: "Có lỗi xảy ra",
+                message: "Kết nối thất bại hoặc hệ thống đang bận."
+            });
+        })
+        .finally(() => {
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ';
+            }
+        });
+    }
+
+    function updateCartBadge(count) {
+        const badge = document.getElementById("cart-badge");
+        if (!badge) return;
+
+        badge.innerText = count;
+        badge.style.display = count > 0 ? "inline-flex" : "none";
+
+        badge.classList.remove("cart-badge-pop");
+        void badge.offsetWidth;
+        badge.classList.add("cart-badge-pop");
+    }
+
+    function showBeautifulToast({ type = "success", title = "", message = "" }) {
+        let container = document.getElementById("toastContainer");
+
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "toastContainer";
+            container.className = "toast-container-custom";
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement("div");
+        toast.className = `beautiful-toast ${type}`;
+
+        const icon = type === "success"
+            ? "bi-check-circle-fill"
+            : "bi-exclamation-triangle-fill";
+
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="bi ${icon}"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" type="button">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="toast-progress"></div>
+        `;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.classList.add("show");
+        });
+
+        const removeToast = () => {
+            toast.classList.remove("show");
+            toast.classList.add("hide");
+            setTimeout(() => toast.remove(), 350);
+        };
+
+        toast.querySelector(".toast-close").addEventListener("click", removeToast);
+        setTimeout(removeToast, 3200);
+    }
+</script>

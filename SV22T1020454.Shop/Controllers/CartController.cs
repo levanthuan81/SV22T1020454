@@ -31,15 +31,31 @@ namespace SV22T1020454.Shop.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(int id = 0, int quantity = 1)
         {
             if (id <= 0)
-                return RedirectToAction("Index", "Product");
+                return Json(new
+                {
+                    success = false,
+                    message = "Dữ liệu sản phẩm không hợp lệ"
+                });
 
             var product = await CatalogDataService.GetProductAsync(id);
             if (product == null)
-                return RedirectToAction("Index", "Product");
+                return Json(new
+                {
+                    success = false,
+                    message = "Sản phẩm không tồn tại"
+                });
+
+            if (!product.IsSelling)
+                return Json(new
+                {
+                    success = false,
+                    message = "Sản phẩm đã ngừng kinh doanh"
+                });
+
+            quantity = quantity <= 0 ? 1 : quantity;
 
             var cart = GetShoppingCart();
             var item = cart.FirstOrDefault(m => m.ProductID == id);
@@ -52,17 +68,25 @@ namespace SV22T1020454.Shop.Controllers
                     ProductName = product.ProductName,
                     Unit = product.Unit,
                     SalePrice = product.Price,
-                    Quantity = quantity > 0 ? quantity : 1,
+                    Quantity = quantity,
                     Photo = product.Photo ?? ""
                 });
             }
             else
             {
-                item.Quantity += quantity > 0 ? quantity : 1;
+                item.Quantity += quantity;
             }
 
             SaveShoppingCart(cart);
-            return RedirectToAction("Index");
+
+            int cartCount = cart.Sum(x => x.Quantity);
+
+            return Json(new
+            {
+                success = true,
+                cartCount = cartCount,
+                message = "Đã thêm sản phẩm vào giỏ hàng"
+            });
         }
 
         [HttpPost]
@@ -72,16 +96,43 @@ namespace SV22T1020454.Shop.Controllers
             var cart = GetShoppingCart();
             var item = cart.FirstOrDefault(m => m.ProductID == productID);
 
-            if (item != null)
+            if (item == null)
             {
-                if (quantity <= 0)
-                    cart.Remove(item);
-                else
-                    item.Quantity = quantity;
+                return Json(new
+                {
+                    success = false,
+                    message = "Sản phẩm không tồn tại trong giỏ hàng"
+                });
             }
 
+            if (quantity <= 0)
+            {
+                cart.Remove(item);
+                SaveShoppingCart(cart);
+
+                return Json(new
+                {
+                    success = true,
+                    removed = true,
+                    cartCount = cart.Sum(x => x.Quantity),
+                    message = "Đã xóa sản phẩm khỏi giỏ hàng"
+                });
+            }
+
+            item.Quantity = quantity;
             SaveShoppingCart(cart);
-            return RedirectToAction("Index");
+
+            return Json(new
+            {
+                success = true,
+                removed = false,
+                cartCount = cart.Sum(x => x.Quantity),
+                itemTotal = item.TotalPrice,
+                totalAmount = cart.Sum(x => x.TotalPrice),
+                totalQuantity = cart.Sum(x => x.Quantity),
+                productID = item.ProductID,
+                message = "Cập nhật giỏ hàng thành công"
+            });
         }
 
         [HttpPost]

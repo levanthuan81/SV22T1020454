@@ -20,7 +20,8 @@
                 <div class="alert alert-success">@ViewBag.Success</div>
             }
 
-            <form asp-action="Profile" method="post">
+            <form asp-action="Profile" method="post" novalidate>
+                @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="CustomerID" />
                 <input type="hidden" asp-for="IsLocked" />
 
@@ -28,10 +29,12 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Tên khách hàng</label>
                         <input asp-for="CustomerName" class="form-control" />
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Tên giao dịch</label>
                         <input asp-for="ContactName" class="form-control" />
+                        <span asp-validation-for="ContactName" class="text-danger small"></span>
                     </div>
                 </div>
 
@@ -51,25 +54,29 @@
                             }
                         }
                     </select>
+                    <span asp-validation-for="Province" class="text-danger small"></span>
                 </div>
-               
+
                 <div class="mb-3">
                     <label class="form-label">Địa chỉ</label>
                     <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Điện thoại</label>
                         <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Email</label>
                         <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
                 </div>
 
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 flex-wrap">
                     <button type="submit" class="btn btn-primary">Cập nhật thông tin</button>
                     <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-secondary">
                         Đổi mật khẩu
@@ -79,3 +86,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

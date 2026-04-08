@@ -6,71 +6,74 @@
     var categories = ViewBag.Categories as SelectList;
 }
 
-<div class="row g-4">
-    <div class="col-md-3">
-        <div class="sidebar-box">
-            <h5 class="mb-3">Tìm kiếm sản phẩm</h5>
-
-            <form id="formSearch"
-                  method="get"
-                  action="~/Product/Search"
-                  data-target="searchResult"
-                  onsubmit="paginationSearch(event, this, 1)">
-
-                <input type="hidden" asp-for="Page" />
-                <input type="hidden" asp-for="PageSize" />
-                <input type="hidden" asp-for="SupplierID" />
-
-                <div class="mb-3">
-                    <label class="form-label">Tên sản phẩm</label>
-                    <input type="text"
-                           class="form-control"
-                           asp-for="SearchValue"
-                           placeholder="Nhập tên sản phẩm..." />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Loại hàng</label>
-                    <select class="form-select" asp-for="CategoryID" asp-items="categories">
-                        <option value="0">Tất cả</option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Giá từ</label>
-                    <input type="number"
-                           class="form-control"
-                           asp-for="MinPrice"
-                           min="0"
-                           placeholder="0" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Đến giá</label>
-                    <input type="number"
-                           class="form-control"
-                           asp-for="MaxPrice"
-                           min="0"
-                           placeholder="1000000" />
-                </div>
-
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        Tìm kiếm
-                    </button>
-
-                    <a href="~/Product/ClearSearch" class="btn btn-outline-secondary">
-                        Xóa bộ lọc
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-md-9">
-        <div id="searchResult"></div>
-    </div>
+<div class="mb-4">
+    <h1 class="section-title mb-1">Sản phẩm</h1>
+    <p class="section-subtitle">Tìm kiếm nhanh và lọc sản phẩm theo nhu cầu của bạn</p>
 </div>
+
+<section class="search-panel mb-4">
+    <form id="formSearch"
+          method="get"
+          action="~/Product/Search"
+          data-target="searchResult"
+          onsubmit="paginationSearch(event, this, 1)">
+        <input type="hidden" asp-for="Page" />
+        <input type="hidden" asp-for="PageSize" />
+        <input type="hidden" asp-for="SupplierID" />
+
+        <div class="search-grid">
+            <div>
+                <label class="form-label fw-semibold">Tên sản phẩm</label>
+                <input type="text"
+                       class="form-control"
+                       asp-for="SearchValue"
+                       placeholder="Nhập tên sản phẩm cần tìm..." />
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Danh mục</label>
+                <select class="form-select" asp-for="CategoryID" asp-items="categories">
+                    <option value="0">Tất cả danh mục</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Giá từ</label>
+                <input type="number"
+                       class="form-control"
+                       asp-for="MinPrice"
+                       placeholder="0"
+                       min="0" />
+            </div>
+
+            <div>
+                <label class="form-label fw-semibold">Đến giá</label>
+                <input type="number"
+                       class="form-control"
+                       asp-for="MaxPrice"
+                       placeholder="10000000"
+                       min="0" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-search me-1"></i>Tìm kiếm
+            </button>
+            <a href="~/Product/ClearSearch" class="btn btn-outline-secondary px-4">
+                Xóa bộ lọc
+            </a>
+        </div>
+    </form>
+</section>
+
+<section id="searchResult">
+    <div class="result-shell text-center">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <h5 class="fw-bold">Đang tải danh sách sản phẩm...</h5>
+        <p class="text-muted mb-0">Vui lòng chờ trong giây lát</p>
+    </div>
+</section>
 
 @section Scripts {
     <script>
@@ -78,31 +81,163 @@
             if (event) event.preventDefault();
 
             let pageInput = form.querySelector("input[name='Page']");
-            if (pageInput) {
-                pageInput.value = page;
-            }
+            if (pageInput) pageInput.value = page;
 
             let url = form.action;
             let formData = new FormData(form);
             let queryString = new URLSearchParams(formData).toString();
             let target = form.getAttribute("data-target");
+            let targetEl = document.getElementById(target);
 
-            fetch(url + "?" + queryString, {
-                method: "GET"
-            })
-            .then(response => response.text())
-            .then(html => {
-                document.getElementById(target).innerHTML = html;
-            })
-            .catch(() => {
-                alert("Không thể tải dữ liệu tìm kiếm.");
-            });
+            if (!targetEl) return;
 
-            return false;
+            targetEl.style.opacity = "0.55";
+            targetEl.style.transition = "opacity .2s ease";
+
+            fetch(url + "?" + queryString, { method: "GET" })
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.text();
+                })
+                .then(html => {
+                    targetEl.innerHTML = html;
+                    afterSearchLoaded();
+                    targetEl.style.opacity = "1";
+                })
+                .catch(() => {
+                    targetEl.innerHTML = `
+                        <div class="result-shell text-center">
+                            <i class="bi bi-exclamation-circle fs-1 text-danger mb-3"></i>
+                            <h5 class="fw-bold">Không thể tải dữ liệu</h5>
+                            <p class="text-muted mb-0">Vui lòng thử lại sau.</p>
+                        </div>`;
+                    targetEl.style.opacity = "1";
+                });
         }
 
         document.addEventListener("DOMContentLoaded", function () {
-            paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
+            const form = document.getElementById("formSearch");
+            if (form) {
+                paginationSearch(null, form, @Model.Page);
+            }
         });
+
+        function bindAddToCart() {
+            document.querySelectorAll(".btn-add-cart").forEach(btn => {
+                if (btn.dataset.bound === "1") return;
+                btn.dataset.bound = "1";
+
+                btn.addEventListener("click", function () {
+                    let productId = this.getAttribute("data-id");
+                    let button = this;
+
+                    button.disabled = true;
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang thêm...';
+
+                    fetch("/Cart/Add", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                        },
+                        body: `id=${encodeURIComponent(productId)}&quantity=1`
+                    })
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            updateCartBadge(data.cartCount);
+                            showBeautifulToast({
+                                type: "success",
+                                title: "Đã thêm vào giỏ hàng",
+                                message: data.message || "Sản phẩm đã được thêm thành công."
+                            });
+                        } else {
+                            showBeautifulToast({
+                                type: "error",
+                                title: "Không thể thêm sản phẩm",
+                                message: data.message || "Vui lòng thử lại."
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        showBeautifulToast({
+                            type: "error",
+                            title: "Có lỗi xảy ra",
+                            message: "Không thể kết nối tới hệ thống."
+                        });
+                    })
+                    .finally(() => {
+                        button.disabled = false;
+                        button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ';
+                    });
+                });
+            });
+        }
+
+        function updateCartBadge(count) {
+            const badge = document.getElementById("cart-badge");
+            if (!badge) return;
+
+            badge.innerText = count;
+            badge.style.display = count > 0 ? "inline-flex" : "none";
+
+            badge.classList.remove("cart-badge-pop");
+            void badge.offsetWidth;
+            badge.classList.add("cart-badge-pop");
+        }
+
+        function showBeautifulToast({ type = "success", title = "", message = "" }) {
+            let container = document.getElementById("toastContainer");
+
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "toastContainer";
+                container.className = "toast-container-custom";
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement("div");
+            toast.className = `beautiful-toast ${type}`;
+
+            const icon = type === "success"
+                ? "bi-check-circle-fill"
+                : "bi-exclamation-triangle-fill";
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="bi ${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" type="button">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <div class="toast-progress"></div>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add("show");
+            });
+
+            const removeToast = () => {
+                toast.classList.remove("show");
+                toast.classList.add("hide");
+                setTimeout(() => toast.remove(), 350);
+            };
+
+            toast.querySelector(".toast-close").addEventListener("click", removeToast);
+            setTimeout(removeToast, 3200);
+        }
+
+        function afterSearchLoaded() {
+            bindAddToCart();
+        }
     </script>
 }

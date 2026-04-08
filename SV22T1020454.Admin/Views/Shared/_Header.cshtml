@@ -3,9 +3,14 @@
     var userData = User.GetUserData();
     var displayName = userData?.DisplayName ?? "Người dùng";
 
-    var photo = string.IsNullOrWhiteSpace(userData?.Photo) || userData.Photo == "nophoto.png"
-        ? Url.Content("~/lib/adminlte/assets/img/user2-160x160.jpg")
-        : Url.Content("~/images/employees/" + userData.Photo);
+    var fileName = userData?.Photo?.Trim();
+
+    if (string.IsNullOrWhiteSpace(fileName) || fileName.Equals("nophoto.png", StringComparison.OrdinalIgnoreCase))
+    {
+        fileName = "nophoto.png";
+    }
+
+    var photo = Url.Content("~/images/employees/" + fileName);
 }
 
 <nav class="app-header navbar navbar-expand bg-body-secondary">
@@ -23,22 +28,33 @@
 
         <ul class="navbar-nav ms-auto">
             <li class="nav-item dropdown user-menu">
-                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                    <img src="@photo" class="user-image rounded-circle shadow" alt="User Image" />
-                    <span class="d-none d-md-inline">@displayName</span>
+                <a href="#" class="nav-link dropdown-toggle d-flex align-items-center"
+                   data-bs-toggle="dropdown">
+                    <img src="@photo"
+                         alt="User Image"
+                         class="shadow"
+                         style="width:36px; height:36px; object-fit:cover; border-radius:50%;" />
+                    <span class="d-none d-md-inline ms-2">@displayName</span>
                 </a>
 
                 <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                    <li class="user-header text-bg-primary">
-                        <img src="@photo" class="rounded-circle shadow" alt="User Image" />
-                        <p>@displayName</p>
+                    <li class="user-header text-bg-primary text-center">
+                        <img src="@photo"
+                             alt="User Image"
+                             class="shadow"
+                             style="width:90px; height:90px; object-fit:cover; border-radius:50%;" />
+                        <p class="mt-3 mb-0">@displayName</p>
                     </li>
 
-                    <li class="user-footer">
-                        <a href="~/Account/ChangePassword" class="btn btn-default btn-flat">Đổi mật khẩu</a>
+                    <li class="user-footer d-flex justify-content-between">
+                        <a href="~/Account/ChangePassword" class="btn btn-default btn-flat">
+                            Đổi mật khẩu
+                        </a>
 
                         <form method="post" action="~/Account/Logout" style="display:inline;">
-                            <button type="submit" class="btn btn-default btn-flat float-end">Thoát</button>
+                            <button type="submit" class="btn btn-default btn-flat">
+                                Thoát
+                            </button>
                         </form>
                     </li>
                 </ul>
@@ -46,4 +62,3 @@
         </ul>
     </div>
 </nav>
-

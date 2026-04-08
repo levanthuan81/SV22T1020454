@@ -25,17 +25,23 @@ namespace SV22T1020454.Shop.Controllers
             ViewData["Title"] = "Đăng nhập";
             ViewBag.Username = username;
 
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-            {
-                ModelState.AddModelError("Error", "Vui lòng nhập đầy đủ email và mật khẩu");
+            ModelState.Remove("username");
+            ModelState.Remove("password");
+
+            if (string.IsNullOrWhiteSpace(username))
+                ModelState.AddModelError("username", "Vui lòng nhập email");
+
+            if (string.IsNullOrWhiteSpace(password))
+                ModelState.AddModelError("password", "Vui lòng nhập mật khẩu");
+
+            if (!ModelState.IsValid)
                 return View();
-            }
 
             var userAccount = await AccountDataService.AuthorizeCustomerAsync(username, password);
 
             if (userAccount == null)
             {
-                ModelState.AddModelError("Error", "Email hoặc mật khẩu không đúng");
+                ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng");
                 return View();
             }
 
@@ -91,6 +97,10 @@ namespace SV22T1020454.Shop.Controllers
         {
             ViewData["Title"] = "Đăng ký";
             ViewBag.Email = email;
+
+            ModelState.Remove("email");
+            ModelState.Remove("password");
+            ModelState.Remove("confirmPassword");
 
             if (string.IsNullOrWhiteSpace(email))
                 ModelState.AddModelError("email", "Vui lòng nhập email");
@@ -155,9 +165,20 @@ namespace SV22T1020454.Shop.Controllers
         {
             ViewData["Title"] = "Đổi mật khẩu";
 
-            if (string.IsNullOrWhiteSpace(oldPassword) ||
-                string.IsNullOrWhiteSpace(newPassword) ||
-                string.IsNullOrWhiteSpace(confirmPassword))
+            ModelState.Remove("oldPassword");
+            ModelState.Remove("newPassword");
+            ModelState.Remove("confirmPassword");
+
+            if (string.IsNullOrWhiteSpace(oldPassword))
+                ModelState.AddModelError("oldPassword", "Vui lòng nhập mật khẩu cũ");
+
+            if (string.IsNullOrWhiteSpace(newPassword))
+                ModelState.AddModelError("newPassword", "Vui lòng nhập mật khẩu mới");
+
+            if (string.IsNullOrWhiteSpace(confirmPassword))
+                ModelState.AddModelError("confirmPassword", "Vui lòng nhập lại mật khẩu mới");
+
+            if (!ModelState.IsValid)
             {
                 ViewBag.Error = "Vui lòng nhập đầy đủ thông tin";
                 return View();
@@ -165,7 +186,7 @@ namespace SV22T1020454.Shop.Controllers
 
             if (newPassword != confirmPassword)
             {
-                ViewBag.Error = "Mật khẩu xác nhận không đúng";
+                ModelState.AddModelError("confirmPassword", "Mật khẩu xác nhận không đúng");
                 return View();
             }
 
@@ -182,7 +203,7 @@ namespace SV22T1020454.Shop.Controllers
             var userAccount = await AccountDataService.AuthorizeCustomerAsync(userName, oldPassword);
             if (userAccount == null)
             {
-                ViewBag.Error = "Mật khẩu cũ không đúng";
+                ModelState.AddModelError("oldPassword", "Mật khẩu cũ không đúng");
                 return View();
             }
 
@@ -237,9 +258,20 @@ namespace SV22T1020454.Shop.Controllers
                 return RedirectToAction("Login");
             }
 
-            if (string.IsNullOrWhiteSpace(model.CustomerName) ||
-                string.IsNullOrWhiteSpace(model.ContactName) ||
-                string.IsNullOrWhiteSpace(model.Email))
+            ModelState.Remove("CustomerName");
+            ModelState.Remove("ContactName");
+            ModelState.Remove("Email");
+
+            if (string.IsNullOrWhiteSpace(model.CustomerName))
+                ModelState.AddModelError("CustomerName", "Vui lòng nhập tên khách hàng");
+
+            if (string.IsNullOrWhiteSpace(model.ContactName))
+                ModelState.AddModelError("ContactName", "Vui lòng nhập tên giao dịch");
+
+            if (string.IsNullOrWhiteSpace(model.Email))
+                ModelState.AddModelError("Email", "Vui lòng nhập email");
+
+            if (!ModelState.IsValid)
             {
                 ViewBag.Error = "Vui lòng nhập đầy đủ các thông tin bắt buộc";
                 return View(model);
@@ -248,7 +280,7 @@ namespace SV22T1020454.Shop.Controllers
             bool emailExists = await PartnerDataService.ValidateCustomerEmailAsync(model.Email, model.CustomerID);
             if (emailExists)
             {
-                ViewBag.Error = "Email này đã được sử dụng bởi tài khoản khác";
+                ModelState.AddModelError("Email", "Email này đã được sử dụng bởi tài khoản khác");
                 return View(model);
             }
 

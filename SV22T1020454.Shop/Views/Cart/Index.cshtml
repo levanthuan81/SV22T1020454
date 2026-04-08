@@ -3,158 +3,586 @@
 @{
     ViewData["Title"] = "Giỏ hàng";
     decimal totalAmount = Model.Sum(item => item.TotalPrice);
+    int totalQuantity = Model.Sum(item => item.Quantity);
 }
 
-<div class="content-box">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Giỏ hàng của bạn</h3>
+<div class="cart-page-modern">
+    <div class="cart-hero">
+        <div class="cart-hero-content">
+            <div>
+                <h1 class="cart-page-title">Giỏ hàng</h1>
+                <p class="cart-page-subtitle">Kiểm tra lại sản phẩm, cập nhật số lượng và hoàn tất đơn hàng của bạn</p>
+            </div>
 
-        @if (Model.Any())
-        {
-            <form id="clearCartForm" asp-controller="Cart" asp-action="Clear" method="post" class="d-inline">
-                @Html.AntiForgeryToken()
-                <button type="button" class="btn btn-outline-danger" onclick="showConfirmModal('clear')">
-                    Xóa toàn bộ
-                </button>
-            </form>
-        }
+            @if (Model.Any())
+            {
+                <form id="clearCartForm" asp-controller="Cart" asp-action="Clear" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="button" class="btn btn-outline-danger cart-clear-btn" onclick="showConfirmModal('clear')">
+                        <i class="bi bi-trash3 me-1"></i>Xóa toàn bộ
+                    </button>
+                </form>
+            }
+        </div>
     </div>
 
     @if (!Model.Any())
     {
-        <div class="alert alert-info">
-            Giỏ hàng của bạn hiện đang trống.
-        </div>
+        <div class="cart-empty-state">
+            <div class="cart-empty-icon">
+                <i class="bi bi-cart-x"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Giỏ hàng của bạn đang trống</h4>
+            <p class="text-muted mb-4">Hãy quay lại danh sách sản phẩm để tiếp tục mua sắm.</p>
 
-        <a asp-controller="Product" asp-action="Index" class="btn btn-primary">
-            Tiếp tục mua sắm
-        </a>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary px-4">
+                <i class="bi bi-bag me-1"></i>Tiếp tục mua sắm
+            </a>
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Tên hàng</th>
-                        <th width="120">Đơn vị</th>
-                        <th width="140">Đơn giá</th>
-                        <th width="180">Số lượng</th>
-                        <th width="160">Thành tiền</th>
-                        <th width="100"></th>
-                    </tr>
-                </thead>
-                <tbody>
+        <div class="cart-stack-layout">
+            <div class="cart-main-card">
+                <div class="cart-main-head">
+                    <div>
+                        <h3 class="cart-section-title mb-1">Chi tiết đơn hàng</h3>
+                        <p class="cart-section-subtitle mb-0">@Model.Count sản phẩm trong giỏ hàng</p>
+                    </div>
+                </div>
+
+                <div class="cart-item-list">
                     @foreach (var item in Model)
                     {
-                        <tr>
-                            <td>@item.ProductName</td>
-                            <td>@item.Unit</td>
-                            <td class="text-danger fw-bold">@item.SalePrice.ToString("N0") đ</td>
-                            <td>
-                                <form asp-action="Update" method="post" class="d-flex gap-2">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="productID" value="@item.ProductID" />
-                                    <input type="number" name="quantity" value="@item.Quantity" min="0" class="form-control" />
-                                    <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
-                                </form>
-                            </td>
-                            <td class="fw-bold">@item.TotalPrice.ToString("N0") đ</td>
-                            <td class="text-center">
-                                <form id="removeForm_@item.ProductID" asp-controller="Cart" asp-action="Remove" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@item.ProductID" />
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm"
-                                            onclick="showConfirmModal('remove', 'removeForm_@item.ProductID')">
-                                        Xóa
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="4" class="text-end">Tổng cộng</th>
-                        <th class="text-danger">@totalAmount.ToString("N0") đ</th>
-                        <th></th>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
+                        <div class="cart-item-card" id="cart-item-@item.ProductID">
+                            <div class="cart-item-left">
+                                <div class="cart-item-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
 
-        <div class="d-flex justify-content-between mt-3">
-            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
-                Tiếp tục mua sắm
-            </a>
-            <a asp-controller="Order" asp-action="Checkout" class="btn btn-primary">
-                Đặt hàng
-            </a>
+                                <div class="cart-item-info">
+                                    <h5 class="cart-item-name">@item.ProductName</h5>
+                                    <div class="cart-item-meta">
+                                        <span>Mã SP: #@item.ProductID</span>
+                                        <span>Đơn vị: @item.Unit</span>
+                                    </div>
+                                    <div class="cart-item-price-mobile">
+                                        @item.SalePrice.ToString("N0") đ
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cart-item-right">
+                                <div class="cart-price-block">
+                                    <span class="label">Đơn giá</span>
+                                    <strong class="price">@item.SalePrice.ToString("N0") đ</strong>
+                                </div>
+
+                                <div class="cart-qty-block">
+                                    <span class="label">Số lượng</span>
+                                    <form asp-action="Update" method="post" class="cart-update-form-modern ajax-update-cart-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productID" value="@item.ProductID" />
+
+                                        <input type="number"
+                                               name="quantity"
+                                               value="@item.Quantity"
+                                               min="0"
+                                               class="form-control cart-qty-input-modern" />
+
+                                        <button type="submit" class="btn btn-primary btn-sm cart-update-btn">
+                                            Cập nhật
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="cart-total-block">
+                                    <span class="label">Thành tiền</span>
+                                    <strong class="total" id="item-total-@item.ProductID">@item.TotalPrice.ToString("N0") đ</strong>
+                                </div>
+
+                                <div class="cart-remove-block">
+                                    <form id="removeForm_@item.ProductID" asp-controller="Cart" asp-action="Remove" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.ProductID" />
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm cart-remove-btn"
+                                                onclick="showConfirmModal('remove', 'removeForm_@item.ProductID')">
+                                            <i class="bi bi-trash3 me-1"></i>Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="cart-summary-full">
+                <div class="cart-summary-card-split">
+                    <h3 class="cart-summary-title-simple">Tóm tắt đơn hàng</h3>
+
+                    <div class="cart-summary-split">
+                        <div class="cart-summary-left">
+                            <div class="cart-summary-row">
+                                <span>Số sản phẩm</span>
+                                <strong>@Model.Count</strong>
+                            </div>
+
+                            <div class="cart-summary-row">
+                                <span>Tổng số lượng</span>
+                                <strong>@totalQuantity</strong>
+                            </div>
+
+                            <div class="cart-summary-row">
+                                <span>Tạm tính</span>
+                                <strong>@totalAmount.ToString("N0") đ</strong>
+                            </div>
+
+                            <div class="cart-summary-row">
+                                <span>Phí giao hàng</span>
+                                <strong>Liên hệ</strong>
+                            </div>
+                        </div>
+
+                        <div class="cart-summary-right">
+                            <div class="cart-summary-total-box">
+                                <span>Tổng cộng</span>
+                                <strong>@totalAmount.ToString("N0") đ</strong>
+                            </div>
+
+                            <div class="cart-summary-actions-right">
+                                <a asp-controller="Order" asp-action="Checkout" class="btn btn-primary">
+                                    <i class="bi bi-credit-card me-1"></i>Đặt hàng
+                                </a>
+
+                                <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
+                                    Tiếp tục mua sắm
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     }
 </div>
 
 <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content custom-confirm-modal">
+        <div class="modal-content rounded-4 border-0 shadow">
             <div class="modal-header border-0 pb-0">
-                <h4 class="modal-title w-100 text-center fw-bold text-danger">Thông báo</h4>
+                <h5 class="modal-title fw-bold">Xác nhận thao tác</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body text-center pt-2">
-                <p id="confirmMessage" class="mb-4 fs-5">
+            <div class="modal-body pt-2">
+                <p id="confirmMessage" class="text-muted mb-4">
                     Bạn có chắc muốn thực hiện thao tác này không?
                 </p>
 
-                <div class="d-flex justify-content-center gap-3">
-                    <button type="button" class="btn btn-light confirm-cancel-btn px-4" data-bs-dismiss="modal">
-                        Đóng
-                    </button>
-                    <button type="button" id="confirmOkBtn" class="btn btn-danger confirm-ok-btn px-4">
-                        Xác nhận
-                    </button>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" id="confirmOkBtn" class="btn btn-danger">Xác nhận</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
 @section Styles {
     <style>
-        .custom-confirm-modal {
-            border-radius: 20px;
-            border: none;
-            overflow: hidden;
+        .cart-page-modern {
+            padding-top: 8px;
         }
 
-            .custom-confirm-modal .modal-body {
-                padding: 20px 24px 28px;
+        .cart-hero {
+            margin-bottom: 24px;
+        }
+
+        .cart-hero-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .cart-page-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .cart-page-subtitle {
+            margin: 0;
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        .cart-stack-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .cart-main-card,
+        .cart-summary-card-split,
+        .cart-empty-state {
+            background: rgba(255,255,255,.96);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+        }
+
+        .cart-main-card {
+            padding: 22px;
+        }
+
+        .cart-main-head {
+            margin-bottom: 18px;
+        }
+
+        .cart-section-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .cart-section-subtitle {
+            color: #64748b;
+        }
+
+        .cart-item-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .cart-item-card {
+            border: 1px solid #eaeef5;
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            background: #fff;
+            transition: all .2s ease;
+        }
+
+            .cart-item-card:hover {
+                box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+                transform: translateY(-2px);
             }
 
-        .confirm-cancel-btn,
-        .confirm-ok-btn {
-            min-width: 140px;
-            border-radius: 12px;
-            font-weight: 700;
-            padding-top: 10px;
-            padding-bottom: 10px;
+        .cart-item-left {
+            display: flex;
+            gap: 14px;
+            flex: 1;
+            min-width: 0;
         }
 
-        .confirm-cancel-btn {
-            background-color: #f1f5f9;
-            border: 1px solid #e2e8f0;
+        .cart-item-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #eef2ff, #f8fbff);
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+        }
+
+        .cart-item-info {
+            min-width: 0;
+        }
+
+        .cart-item-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            color: #64748b;
+            font-size: .92rem;
+        }
+
+        .cart-item-price-mobile {
+            display: none;
+        }
+
+        .cart-item-right {
+            display: grid;
+            grid-template-columns: 140px 220px 150px auto;
+            gap: 16px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .cart-price-block,
+        .cart-qty-block,
+        .cart-total-block,
+        .cart-remove-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .cart-price-block .label,
+            .cart-qty-block .label,
+            .cart-total-block .label {
+                font-size: .82rem;
+                color: #94a3b8;
+                font-weight: 700;
+            }
+
+            .cart-price-block .price {
+                color: #dc2626;
+                font-size: 1.05rem;
+                font-weight: 800;
+            }
+
+            .cart-total-block .total {
+                color: #2563eb;
+                font-size: 1.08rem;
+                font-weight: 900;
+            }
+
+        .cart-update-form-modern {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .cart-qty-input-modern {
+            width: 88px;
+            min-width: 88px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .cart-update-btn,
+        .cart-remove-btn {
+            min-height: 42px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        .cart-summary-full {
+            width: 100%;
+        }
+
+        .cart-summary-card-split {
+            padding: 24px;
+        }
+
+        .cart-summary-title-simple {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+
+        .cart-summary-split {
+            display: grid;
+            grid-template-columns: 1.3fr .9fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .cart-summary-left {
+            display: grid;
+            gap: 14px;
+        }
+
+        .cart-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eef2f7;
             color: #334155;
         }
 
-        .confirm-ok-btn {
-            background-color: #dc2626;
-            border-color: #dc2626;
+            .cart-summary-row:last-child {
+                border-bottom: none;
+            }
+
+            .cart-summary-row span {
+                color: #64748b;
+            }
+
+            .cart-summary-row strong {
+                color: #0f172a;
+                white-space: nowrap;
+                font-weight: 800;
+            }
+
+        .cart-summary-right {
+            border-left: 1px solid #e2e8f0;
+            padding-left: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
-            .confirm-ok-btn:hover {
-                background-color: #b91c1c;
-                border-color: #b91c1c;
+        .cart-summary-total-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .cart-summary-total-box span {
+                color: #64748b;
+                font-weight: 700;
             }
+
+            .cart-summary-total-box strong {
+                font-size: 2rem;
+                line-height: 1.2;
+                font-weight: 900;
+                color: #0f172a;
+            }
+
+        .cart-summary-actions-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+            .cart-summary-actions-right .btn {
+                width: 100%;
+                min-height: 48px;
+                border-radius: 14px;
+                font-weight: 800;
+            }
+
+        .cart-empty-state {
+            text-align: center;
+            padding: 60px 24px;
+        }
+
+        .cart-empty-icon {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 18px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(79,70,229,.08);
+            color: #4f46e5;
+            font-size: 2rem;
+        }
+
+        .cart-clear-btn {
+            border-radius: 12px;
+            min-height: 46px;
+            font-weight: 700;
+        }
+
+        @@media (max-width: 1199.98px) {
+            .cart-item-card {
+                flex-direction: column;
+            }
+
+            .cart-item-right {
+                grid-template-columns: repeat(4, minmax(0,1fr));
+                width: 100%;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .cart-page-title {
+                font-size: 2rem;
+            }
+
+            .cart-summary-split {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .cart-summary-right {
+                border-left: none;
+                border-top: 1px solid #e2e8f0;
+                padding-left: 0;
+                padding-top: 20px;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            .cart-page-title {
+                font-size: 1.7rem;
+            }
+
+            .cart-main-card,
+            .cart-summary-card-split,
+            .cart-empty-state {
+                border-radius: 16px;
+            }
+
+            .cart-main-card,
+            .cart-summary-card-split {
+                padding: 18px;
+            }
+
+            .cart-item-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            .cart-item-right {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .cart-item-price-mobile {
+                display: block;
+                margin-top: 8px;
+                color: #dc2626;
+                font-weight: 800;
+            }
+
+            .cart-price-block {
+                display: none;
+            }
+
+            .cart-update-form-modern {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .cart-qty-input-modern {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .cart-update-btn,
+            .cart-remove-btn,
+            .cart-clear-btn,
+            .cart-summary-actions-right .btn {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .cart-summary-title-simple {
+                font-size: 1.5rem;
+            }
+
+            .cart-summary-total-box strong {
+                font-size: 1.6rem;
+            }
+        }
     </style>
 }
 
@@ -182,6 +610,170 @@
                     formToSubmit.submit();
                 }
             };
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            bindUpdateCartForms();
+        });
+
+        function bindUpdateCartForms() {
+            document.querySelectorAll(".ajax-update-cart-form").forEach(form => {
+                if (form.dataset.bound === "1") return;
+                form.dataset.bound = "1";
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+
+                    const submitBtn = form.querySelector(".cart-update-btn");
+                    const quantityInput = form.querySelector("input[name='quantity']");
+                    const productIdInput = form.querySelector("input[name='productID']");
+                    const tokenInput = form.querySelector("input[name='__RequestVerificationToken']");
+
+                    const quantity = quantityInput ? quantityInput.value : 0;
+                    const productID = productIdInput ? productIdInput.value : 0;
+                    const token = tokenInput ? tokenInput.value : "";
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.dataset.originalText = submitBtn.innerHTML;
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang cập nhật...';
+                    }
+
+                    fetch("/Cart/Update", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                        },
+                        body: `__RequestVerificationToken=${encodeURIComponent(token)}&productID=${encodeURIComponent(productID)}&quantity=${encodeURIComponent(quantity)}`
+                    })
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            updateCartBadge(data.cartCount);
+
+                            if (data.removed) {
+                                const itemRow = document.getElementById(`cart-item-${productID}`);
+                                if (itemRow) {
+                                    itemRow.style.transition = "all .3s ease";
+                                    itemRow.style.opacity = "0";
+                                    itemRow.style.transform = "translateY(-8px)";
+                                    setTimeout(() => itemRow.remove(), 300);
+                                }
+                            } else {
+                                const itemTotal = document.getElementById(`item-total-${productID}`);
+                                if (itemTotal) {
+                                    itemTotal.innerText = formatMoney(data.itemTotal);
+                                }
+                            }
+
+                            const totalQty = document.getElementById("summary-total-quantity");
+                            if (totalQty) totalQty.innerText = data.totalQuantity ?? totalQty.innerText;
+
+                            const subtotal = document.getElementById("summary-subtotal");
+                            if (subtotal) subtotal.innerText = formatMoney(data.totalAmount);
+
+                            const totalAmount = document.getElementById("summary-total-amount");
+                            if (totalAmount) totalAmount.innerText = formatMoney(data.totalAmount);
+
+                            showBeautifulToast({
+                                type: "success",
+                                title: "Cập nhật thành công",
+                                message: data.message || "Giỏ hàng đã được cập nhật."
+                            });
+
+                            // Nếu giỏ trống hoàn toàn thì reload lại trang để hiện empty state
+                            if (data.cartCount === 0) {
+                                setTimeout(() => location.reload(), 500);
+                            }
+                        } else {
+                            showBeautifulToast({
+                                type: "error",
+                                title: "Không thể cập nhật",
+                                message: data.message || "Vui lòng thử lại."
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        showBeautifulToast({
+                            type: "error",
+                            title: "Có lỗi xảy ra",
+                            message: "Không thể kết nối tới hệ thống."
+                        });
+                    })
+                    .finally(() => {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = submitBtn.dataset.originalText || "Cập nhật";
+                        }
+                    });
+                });
+            });
+        }
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat('vi-VN').format(value) + " đ";
+        }
+
+        function updateCartBadge(count) {
+            const badge = document.getElementById("cart-badge");
+            if (!badge) return;
+
+            badge.innerText = count;
+            badge.style.display = count > 0 ? "inline-flex" : "none";
+
+            badge.classList.remove("cart-badge-pop");
+            void badge.offsetWidth;
+            badge.classList.add("cart-badge-pop");
+        }
+
+        function showBeautifulToast({ type = "success", title = "", message = "" }) {
+            let container = document.getElementById("toastContainer");
+
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "toastContainer";
+                container.className = "toast-container-custom";
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement("div");
+            toast.className = `beautiful-toast ${type}`;
+
+            const icon = type === "success"
+                ? "bi-check-circle-fill"
+                : "bi-exclamation-triangle-fill";
+
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="bi ${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" type="button">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <div class="toast-progress"></div>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add("show");
+            });
+
+            const removeToast = () => {
+                toast.classList.remove("show");
+                toast.classList.add("hide");
+                setTimeout(() => toast.remove(), 350);
+            };
+
+            toast.querySelector(".toast-close").addEventListener("click", removeToast);
+            setTimeout(removeToast, 3200);
         }
     </script>
 }
